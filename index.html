@@ -26,7 +26,6 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
   body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
 
-  /* Login & Setup Screen */
   .login-screen {
     position: fixed;
     inset: 0;
@@ -500,7 +499,7 @@
   </div>
 </div>
 
-<!-- Modal 1: Import Department Excel (Admin Only) -->
+<!-- Modals -->
 <div class="modal-backdrop" id="importModal">
   <div class="modal-box">
     <h3>📥 ডিপার্টমেন্ট এক্সেল আপলোড (Import Dept Excel)</h3>
@@ -523,7 +522,6 @@
   </div>
 </div>
 
-<!-- Modal 2: Start New Month Cycle (Admin Only) -->
 <div class="modal-backdrop" id="newMonthModal">
   <div class="modal-box">
     <h3>📅 নতুন মাস শুরু করুন (Archive & Next Month)</h3>
@@ -538,7 +536,6 @@
   </div>
 </div>
 
-<!-- Modal 3: Add New Item (Admin Only) -->
 <div class="modal-backdrop" id="addModal">
   <div class="modal-box">
     <h3>+ নতুন আইটেম যোগ করুন</h3>
@@ -575,7 +572,6 @@
   </div>
 </div>
 
-<!-- Modal 4: Create New Department (Admin Only) -->
 <div class="modal-backdrop" id="newDeptModal">
   <div class="modal-box">
     <h3>🏢 নতুন ডিপার্টমেন্ট তৈরি করুন (+ New Dept)</h3>
@@ -590,7 +586,6 @@
   </div>
 </div>
 
-<!-- Modal 5: Export Excel (.xlsx) (Admin Only) -->
 <div class="modal-backdrop" id="exportModal">
   <div class="modal-box">
     <h3>📤 এক্সেল ফাইল ডাউনলোড করুন (Export Excel)</h3>
@@ -607,7 +602,6 @@
   </div>
 </div>
 
-<!-- Modal 6: Direct Item Req / Rcvd / Rate Correction (Admin Only) -->
 <div class="modal-backdrop" id="itemEditModal">
   <div class="modal-box">
     <h3>✏️ আইটেম কারেকশন (Req Qty / Rcvd Qty / Rate)</h3>
@@ -635,7 +629,6 @@
   </div>
 </div>
 
-<!-- Modal 7: Edit Receive Log Entry (Admin Only) -->
 <div class="modal-backdrop" id="editLogModal">
   <div class="modal-box">
     <h3>✏️ রিসিভ লগ কারেকশন (Edit Receive Log)</h3>
@@ -662,7 +655,6 @@
   </div>
 </div>
 
-<!-- Modal 8: Manage Users (Admin Only) -->
 <div class="modal-backdrop" id="usersModal">
   <div class="modal-box">
     <h3>👥 ইউজার ম্যানেজমেন্ট (Admin Only)</h3>
@@ -702,7 +694,7 @@
 
 <script>
 // =========================================================
-// MICROSOFT ENTRA (AZURE) & ONEDRIVE CONFIGURATION
+// MICROSOFT ENTRA (AZURE) & ONEDRIVE CONFIGURATION (REDIRECT MODE - NO POPUPS)
 // =========================================================
 const MSAL_CONFIG = {
   auth: {
@@ -790,23 +782,30 @@ function showToast(msg) {
 }
 
 // =========================================================
-// MICROSOFT GRAPH API & ONEDRIVE EXCEL ENGINE
+// MICROSOFT GRAPH API & ONEDRIVE EXCEL ENGINE (REDIRECT FLOW)
 // =========================================================
 async function initMsalAuth() {
   try {
     const resp = await msalInstance.handleRedirectPromise();
     if (resp && resp.account) {
       msAccount = resp.account;
-    } else {
-      const accounts = msalInstance.getAllAccounts();
-      if (accounts.length > 0) msAccount = accounts[0];
+      updateMsStatusUI();
+      await loadWorkbookFromOneDrive(false);
+      showToast('✓ Microsoft OneDrive সংযুক্ত হয়েছে!');
+      return;
     }
-    updateMsStatusUI();
-    if (msAccount) {
+    const accounts = msalInstance.getAllAccounts();
+    if (accounts.length > 0) {
+      msAccount = accounts[0];
+      updateMsStatusUI();
       await loadWorkbookFromOneDrive(true);
+    } else {
+      updateMsStatusUI();
     }
   } catch (err) {
     console.error("MSAL Init Error:", err);
+    updateMsStatusUI();
+    alert('Microsoft Login Error: ' + err.message);
   }
 }
 
@@ -826,13 +825,11 @@ function updateMsStatusUI() {
 
 async function connectMicrosoftOneDrive() {
   try {
-    setLoading(true, '☁️ Microsoft OneDrive-এ লগইন হচ্ছে...');
-    const loginResp = await msalInstance.loginPopup({ scopes: GRAPH_SCOPES, prompt: "select_account" });
-    msAccount = loginResp.account;
-    updateMsStatusUI();
-    await loadWorkbookFromOneDrive(false);
-    setLoading(false);
-    showToast('✓ Microsoft OneDrive সংযুক্ত হয়েছে!');
+    setLoading(true, '☁️ Microsoft লগইন পেজে নেওয়া হচ্ছে...');
+    await msalInstance.loginRedirect({
+      scopes: GRAPH_SCOPES,
+      prompt: "select_account"
+    });
   } catch (err) {
     setLoading(false);
     alert('Microsoft Login Error: ' + err.message);
@@ -845,8 +842,8 @@ async function getGraphToken() {
     const res = await msalInstance.acquireTokenSilent({ scopes: GRAPH_SCOPES, account: msAccount });
     return res.accessToken;
   } catch (e) {
-    const res = await msalInstance.acquireTokenPopup({ scopes: GRAPH_SCOPES });
-    return res.accessToken;
+    await msalInstance.acquireTokenRedirect({ scopes: GRAPH_SCOPES });
+    throw new Error("Redirecting for authentication...");
   }
 }
 
@@ -1683,7 +1680,6 @@ function confirmReceive() {
   queueOneDriveSave();
 }
 
-// Admin-only actions
 function deleteLog(logId) {
   if (!isAdmin()) { alert('অনুমতি নেই! শুধুমাত্র Admin ডিলিট করতে পারবেন।'); return; }
   if (!confirm('এই রিসিভ এন্ট্রিটি ডিলিট করতে চান?')) return;
@@ -2017,7 +2013,6 @@ function processDeptExcel() {
   reader.readAsArrayBuffer(fileInput.files[0]);
 }
 
-// User Management (Admin Only)
 function openUsersModal() {
   if (!isAdmin()) return;
   document.getElementById('usrName').value = '';
