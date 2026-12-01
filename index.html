@@ -1,0 +1,3462 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IFL Factory Ltd — PR, GRN, Suppliers & Store ERP</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --navy: #0f2942;
+    --teal: #0d5c63;
+    --teal-light: #e6f4f1;
+    --purple: #6d28d9;
+    --purple-light: #ede9fe;
+    --orange: #c2410c;
+    --orange-light: #ffedd5;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+    --red: #b91c1c;
+    --red-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+  .login-screen {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #091e32, #0d5c63);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 16px;
+  }
+  .login-card {
+    background: #fff;
+    width: 400px;
+    max-width: 100%;
+    border-radius: 14px;
+    padding: 28px 24px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+  }
+  .login-logo { text-align: center; margin-bottom: 20px; }
+  .login-logo h2 { font-size: 20px; color: var(--navy); font-weight: 800; }
+  .login-logo p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .login-input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+  }
+  .login-input:focus { border-color: var(--teal); background: #f8fafc; }
+  .btn-login-submit {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--navy), var(--teal));
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--navy), var(--teal));
+    color: #fff;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  }
+  .brand h1 { font-size: 16px; font-weight: 700; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .brand p { font-size: 11px; color: #cbd5e1; }
+  .cycle-pill {
+    background: rgba(255,255,255,0.2);
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 700;
+    color: #fde68a;
+  }
+  .role-badge {
+    padding: 2px 9px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+  .role-admin { background: #fde68a; color: #78350f; }
+  .role-operator { background: #bae6fd; color: #0c4a6e; }
+
+  .sync-pill {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 700;
+    display: none;
+  }
+  .sync-pill.saving { display: inline-block; background: #fef3c7; color: #92400e; }
+  .sync-pill.synced { display: inline-block; background: #dcfce7; color: #166534; }
+
+  .header-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    border: none; padding: 7px 11px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+  .btn-amber { background: #d97706; color: #fff; }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-purple { background: var(--purple); color: #fff; }
+  .btn-orange { background: var(--orange); color: #fff; }
+  .btn-logout { background: #dc2626; color: #fff; }
+  .btn-danger { background: #dc2626; color: #fff; padding: 4px 8px; font-size: 11px; }
+
+  .mobile-switcher {
+    display: none;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .mobile-switcher button {
+    flex: 1; padding: 9px; border-radius: 8px; border: 1.5px solid var(--teal);
+    font-weight: 700; font-size: 13px; cursor: pointer; background: #fff; color: var(--teal);
+  }
+  .mobile-switcher button.active { background: var(--teal); color: #fff; }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 14px;
+    padding: 12px 14px;
+    flex: 1;
+  }
+
+  .left-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .panel-header {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f8fafc;
+  }
+  .panel-top-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .dept-select-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 215px;
+  }
+  .dept-select-group label { font-size: 12.5px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+  .dept-dropdown {
+    flex: 1;
+    max-width: 275px;
+    padding: 7px 12px;
+    border: 1.5px solid var(--navy);
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--navy);
+    background: #fff;
+    cursor: pointer;
+    outline: none;
+  }
+  .nav-pills-right { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+  .nav-pill-btn {
+    padding: 6px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: #334155;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .nav-pill-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .nav-pill-btn .badge { background: rgba(0,0,0,0.08); padding: 1px 6px; border-radius: 10px; font-size: 10.5px; }
+  .nav-pill-btn.active .badge { background: rgba(255,255,255,0.25); color: #fff; }
+  .nav-pill-btn.pr-log-btn { border-color: var(--purple); color: var(--purple); background: #f5f3ff; }
+  .nav-pill-btn.pr-log-btn.active { background: var(--purple); color: #fff; }
+  .nav-pill-btn.log-btn { border-color: #16a34a; color: #15803d; background: #f0fdf4; }
+  .nav-pill-btn.log-btn.active { background: #15803d; color: #fff; }
+  .nav-pill-btn.iss-log-btn { border-color: var(--orange); color: var(--orange); background: #fff7ed; }
+  .nav-pill-btn.iss-log-btn.active { background: var(--orange); color: #fff; }
+  .nav-pill-btn.sup-log-btn { border-color: #0284c7; color: #0369a1; background: #f0f9ff; }
+  .nav-pill-btn.sup-log-btn.active { background: #0369a1; color: #fff; }
+
+  .panel-sub-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  .dept-stats { display: flex; gap: 12px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+  .dept-stats strong { color: var(--text); }
+
+  .filter-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .search-input {
+    padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; width: 190px; background: #fff;
+  }
+  .toggle-pill {
+    padding: 6px 10px; font-size: 12px; border-radius: 6px; border: 1px solid var(--border);
+    background: #fff; cursor: pointer; font-weight: 600;
+  }
+  .toggle-pill.active { background: var(--teal-light); border-color: var(--teal); color: var(--teal); }
+
+  .table-wrap { overflow-x: auto; max-height: calc(100vh - 185px); overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  thead th {
+    position: sticky; top: 0; background: #f1f5f9; color: #334155;
+    text-align: left; padding: 9px 8px; font-weight: 700;
+    border-bottom: 2px solid var(--border); z-index: 2; white-space: nowrap;
+  }
+  tbody td { padding: 8px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+  tbody tr:hover { background: #f8fafc; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .center { text-align: center; }
+  .sku-tag { font-family: monospace; font-size: 11px; color: var(--teal); font-weight: 700; }
+  .spec-sub { display: block; font-size: 11px; color: var(--muted); }
+
+  .status-pill { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 10.5px; font-weight: 700; }
+  .st-pending { background: var(--red-bg); color: var(--red); }
+  .st-partial { background: var(--amber-bg); color: var(--amber); }
+  .st-done { background: var(--green-bg); color: var(--green); }
+  .st-noreq { background: #e2e8f0; color: #475569; }
+  .st-approved { background: #ede9fe; color: #5b21b6; }
+
+  .btn-add-pr {
+    background: var(--purple); color: #fff; border: none; padding: 5px 7px;
+    border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .btn-add-pr.in-cart { background: #4c1d95; }
+  .btn-add-cart {
+    background: var(--teal); color: #fff; border: none; padding: 5px 7px;
+    border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; margin-left: 2px;
+  }
+  .btn-add-cart.in-cart { background: #16a34a; }
+  .btn-add-issue {
+    background: var(--orange); color: #fff; border: none; padding: 5px 7px;
+    border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; margin-left: 2px;
+  }
+  .btn-add-issue.in-cart { background: #9a3412; }
+
+  /* Right Dock: Triple Mode (PR / GRN Receive / Issue) */
+  .right-panel {
+    background: var(--card);
+    border: 2px solid var(--teal);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(13,92,99,0.12);
+    max-height: calc(100vh - 85px);
+    transition: border-color 0.2s;
+  }
+  .right-panel.pr-mode {
+    border-color: var(--purple);
+    box-shadow: 0 4px 14px rgba(109,40,217,0.14);
+  }
+  .right-panel.issue-mode {
+    border-color: var(--orange);
+    box-shadow: 0 4px 14px rgba(194,65,12,0.14);
+  }
+  .dock-mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    background: #e2e8f0;
+    padding: 4px;
+    gap: 4px;
+  }
+  .dock-mode-btn {
+    padding: 8px 4px;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    background: transparent;
+    color: #475569;
+    transition: all 0.15s;
+  }
+  .dock-mode-btn.active-pr { background: var(--purple); color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+  .dock-mode-btn.active-rcv { background: var(--teal); color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+  .dock-mode-btn.active-iss { background: var(--orange); color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+
+  .dock-header {
+    background: linear-gradient(135deg, var(--navy), var(--teal));
+    color: #fff;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .right-panel.pr-mode .dock-header { background: linear-gradient(135deg, #3b0764, var(--purple)); }
+  .right-panel.issue-mode .dock-header { background: linear-gradient(135deg, #7c2d12, var(--orange)); }
+  .dock-header h3 { font-size: 14px; font-weight: 700; }
+
+  .dock-date-bar {
+    padding: 10px 12px;
+    background: var(--teal-light);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .right-panel.pr-mode .dock-date-bar { background: var(--purple-light); }
+  .right-panel.issue-mode .dock-date-bar { background: var(--orange-light); }
+  .date-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .date-row label { font-size: 11.5px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+  .date-input {
+    padding: 5px 8px; border: 1.5px solid var(--teal); border-radius: 6px;
+    font-size: 12.5px; font-weight: 700; background: #fff; color: var(--navy);
+  }
+  .right-panel.pr-mode .date-input { border-color: var(--purple); }
+  .right-panel.issue-mode .date-input { border-color: var(--orange); }
+
+  .sup-inline-wrap { display: flex; gap: 4px; align-items: center; flex: 1; justify-content: flex-end; }
+  .btn-mini-add {
+    background: var(--navy); color: #fff; border: none; border-radius: 6px;
+    padding: 5px 8px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+
+  .quick-search-wrap { position: relative; }
+  .quick-search-input {
+    width: 100%; padding: 8px 11px; border: 1.5px solid var(--teal);
+    border-radius: 8px; font-size: 13px; outline: none; background: #fff;
+  }
+  .right-panel.pr-mode .quick-search-input { border-color: var(--purple); }
+  .right-panel.issue-mode .quick-search-input { border-color: var(--orange); }
+  .quick-results {
+    position: absolute; top: 100%; left: 0; right: 0; background: #fff;
+    border: 1px solid var(--border); border-radius: 8px; max-height: 240px;
+    overflow-y: auto; z-index: 25; box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    display: none;
+  }
+  .quick-item {
+    padding: 9px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;
+  }
+  .quick-item:hover { background: var(--teal-light); }
+  .quick-item small { color: var(--muted); display: block; font-size: 11px; }
+
+  .cart-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cart-empty { text-align: center; color: var(--muted); font-size: 12.5px; margin: auto 0; padding: 24px 12px; }
+  .cart-card {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    background: #f8fafc;
+  }
+  .cart-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 6px; }
+  .cart-card-title { font-size: 13.5px; font-weight: 700; color: var(--navy); }
+  .cart-card-meta { font-size: 11px; color: var(--teal); font-weight: 600; }
+  .right-panel.pr-mode .cart-card-meta { color: var(--purple); }
+  .right-panel.issue-mode .cart-card-meta { color: var(--orange); }
+  .cart-card-controls {
+    display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-top: 6px;
+  }
+  .cart-card-controls label { font-size: 10.5px; color: var(--muted); display: block; margin-bottom: 2px; font-weight: 600; }
+  .cart-num-input {
+    width: 100%; padding: 6px 8px; border: 1.5px solid #94a3b8; border-radius: 6px;
+    font-size: 14px; font-weight: 700; text-align: center; background: #fffbeb;
+  }
+  .cart-num-input:disabled { background: #e2e8f0; color: #475569; cursor: not-allowed; }
+  .btn-fill-rem {
+    background: var(--teal-light); border: 1px solid var(--teal); padding: 7px 10px;
+    border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; color: var(--teal);
+  }
+  .right-panel.issue-mode .btn-fill-rem {
+    background: var(--orange-light); border-color: var(--orange); color: var(--orange);
+  }
+
+  .dock-footer { padding: 12px; border-top: 1px solid var(--border); background: #f8fafc; }
+  .dock-summary { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  .btn-confirm-rcv {
+    width: 100%; padding: 11px; background: #16a34a; color: #fff; border: none;
+    border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .right-panel.pr-mode .btn-confirm-rcv { background: var(--purple); }
+  .right-panel.issue-mode .btn-confirm-rcv { background: var(--orange); }
+  .btn-confirm-rcv:disabled { background: #94a3b8 !important; cursor: not-allowed; }
+
+  @media (max-width: 950px) {
+    .mobile-switcher { display: flex; }
+    .workspace { grid-template-columns: 1fr; padding: 10px; }
+    .right-panel { max-height: none; }
+    .table-wrap { max-height: 65vh; }
+    .mobile-hide { display: none !important; }
+  }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+    display: none; align-items: center; justify-content: center; z-index: 60; padding: 12px;
+  }
+  .modal-box {
+    background: #fff; width: 520px; max-width: 100%; border-radius: 12px;
+    padding: 18px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); max-height: 92vh; overflow-y: auto;
+  }
+  .modal-box h3 { font-size: 16px; color: var(--navy); margin-bottom: 12px; }
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+  .form-group input, .form-group select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+  .import-mode-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .radio-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-size: 12.5px;
+  }
+  .radio-option:last-child { margin-bottom: 0; }
+  .radio-option input { width: auto; margin-top: 3px; }
+
+  /* Printable Voucher Styling */
+  .voucher-box {
+    border: 1.5px solid #0f2942;
+    padding: 18px;
+    background: #fff;
+    color: #000;
+    font-size: 12.5px;
+  }
+  .voucher-header {
+    text-align: center;
+    border-bottom: 2px solid #0f2942;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .voucher-header h2 { font-size: 18px; color: #0f2942; font-weight: 800; letter-spacing: 0.5px; }
+  .voucher-header p { font-size: 11px; color: #475569; margin-top: 2px; }
+  .voucher-badge {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 12px;
+    background: #0f2942;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    border-radius: 4px;
+  }
+  .voucher-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 16px;
+    margin-bottom: 12px;
+    font-size: 12px;
+  }
+  .voucher-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  .voucher-table th, .voucher-table td { border: 1px solid #94a3b8; padding: 6px 8px; font-size: 12px; }
+  .voucher-table th { background: #f1f5f9; font-weight: 700; }
+  .voucher-signs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-top: 38px;
+    text-align: center;
+    font-size: 11.5px;
+  }
+  .sign-line { border-top: 1px solid #334155; padding-top: 4px; font-weight: 700; }
+
+  @media print {
+    body * { visibility: hidden; }
+    #voucherModal, #voucherPrintArea, #voucherPrintArea * { visibility: visible; }
+    #voucherModal { position: fixed; inset: 0; background: #fff; display: block !important; padding: 0; }
+    #voucherModal .modal-box { box-shadow: none; width: 100%; max-width: 100%; padding: 0; }
+    .no-print { display: none !important; }
+  }
+
+  .loader-overlay {
+    position: fixed; inset: 0; background: rgba(255,255,255,0.85);
+    display: none; align-items: center; justify-content: center; z-index: 250;
+    font-size: 15px; font-weight: 700; color: var(--navy); text-align: center; padding: 20px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #0f2942; color: #fff; padding: 10px 18px; border-radius: 8px;
+    font-size: 13px; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    z-index: 260; display: none; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- Clean Login Screen -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <h2>🔐 IFL FACTORY LTD ERP</h2>
+      <p>PR, GRN, Suppliers & Store Management System</p>
+    </div>
+
+    <div class="form-group">
+      <label for="loginUserInput">Username (ইউজারনেম)</label>
+      <input type="text" id="loginUserInput" class="login-input" placeholder="ইউজারনেম লিখুন" onkeydown="if(event.key==='Enter') handleLogin()">
+    </div>
+    <div class="form-group">
+      <label for="loginPassInput">Password (পাসওয়ার্ড)</label>
+      <input type="password" id="loginPassInput" class="login-input" placeholder="পাসওয়ার্ড লিখুন" onkeydown="if(event.key==='Enter') handleLogin()">
+    </div>
+    <button class="btn-login-submit" id="btnAppLogin" onclick="handleLogin()">Login (প্রবেশ করুন)</button>
+  </div>
+</div>
+
+<!-- Main App Shell -->
+<div id="appShell" style="display:none;flex-direction:column;min-height:100vh;">
+  <header>
+    <div class="brand">
+      <h1>
+        IFL FACTORY LTD — PR, GRN & Suppliers ERP
+        <span class="cycle-pill" id="cycleBadge">Loading...</span>
+        <span class="role-badge" id="userRoleBadge"></span>
+        <span class="sync-pill" id="syncStatusPill"></span>
+      </h1>
+      <p>140, Dhour, Turag, Dhaka  |  Live Cloud Sync • User: <strong id="loggedUserName" style="color:#fff;"></strong></p>
+    </div>
+    <div class="header-actions" id="headerActions"></div>
+  </header>
+
+  <div class="mobile-switcher">
+    <button id="mobBtnReceive" class="active" onclick="setMobilePane('receive')">🛒 PR / GRN / Issue</button>
+    <button id="mobBtnDept" onclick="setMobilePane('dept')">📂 Stock, Suppliers & Logs</button>
+  </div>
+
+  <div class="workspace">
+    <div class="left-panel mobile-hide" id="leftPanel"></div>
+
+    <div class="right-panel" id="rightPanel">
+      <div class="dock-mode-tabs">
+        <button id="modePrBtn" class="dock-mode-btn" onclick="switchDockMode('PR')">📝 PR (চাহিদা)</button>
+        <button id="modeRcvBtn" class="dock-mode-btn active-rcv" onclick="switchDockMode('RECEIVE')">📥 GRN (রিসিভ)</button>
+        <button id="modeIssBtn" class="dock-mode-btn" onclick="switchDockMode('ISSUE')">📤 Issue (খরচ)</button>
+      </div>
+
+      <div class="dock-header">
+        <h3 id="dockTitle">IFL GRN / Receive (মাল রিসিভ)</h3>
+        <span id="cartCountBadge" style="background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:10px;font-size:11px;">0 Items</span>
+      </div>
+
+      <div class="dock-date-bar">
+        <div class="date-row">
+          <label for="rcvDate" id="dockDateLabel">GRN Date:</label>
+          <input type="date" id="rcvDate" class="date-input">
+        </div>
+
+        <!-- PR Specific Fields -->
+        <div class="date-row" id="prRemarksRow" style="display:none;">
+          <label for="prRemarksInput">PR Purpose / Note:</label>
+          <input type="text" id="prRemarksInput" class="date-input" style="width:215px;font-weight:600;" placeholder="যেমন: Urgent Line Repair">
+        </div>
+
+        <!-- GRN Specific Fields -->
+        <div class="date-row" id="grnPrSelectRow">
+          <label for="grnPrSelect">Against PR No:</label>
+          <select id="grnPrSelect" class="date-input" style="width:225px;font-size:12px;" onchange="loadPrItemsIntoGrn(this.value)">
+            <option value="">-- Direct GRN (No PR) --</option>
+          </select>
+        </div>
+
+        <div class="date-row" id="grnSupplierRow">
+          <label for="grnSupplierSelect">Supplier Name:</label>
+          <div class="sup-inline-wrap">
+            <select id="grnSupplierSelect" class="date-input" style="width:185px;font-size:12px;">
+              <option value="">-- Select Supplier --</option>
+            </select>
+            <button type="button" class="btn-mini-add" onclick="openSupplierModal()" title="নতুন সাপ্লায়ার যোগ করুন">+ Add</button>
+          </div>
+        </div>
+
+        <div class="date-row" id="grnChallanRow">
+          <label for="grnChallanInput">Challan / Bill No:</label>
+          <input type="text" id="grnChallanInput" class="date-input" style="width:225px;font-weight:600;" placeholder="যেমন: CH-104 / Inv-22">
+        </div>
+
+        <!-- Issue Specific Fields -->
+        <div class="date-row" id="issueToRow" style="display:none;">
+          <label for="issueToInput">Issued To (কার কাছে):</label>
+          <input type="text" id="issueToInput" class="date-input" style="width:215px;font-weight:600;" placeholder="যেমন: Line-1 / Maintenance">
+        </div>
+
+        <div class="quick-search-wrap">
+          <input type="text" id="dockSearch" class="quick-search-input" placeholder="মালের নাম লিখুন (যেমন: Rotary, DPX5)..." oninput="handleDockSearch(this.value)" onfocus="handleDockSearch(this.value)">
+          <div class="quick-results" id="dockSearchResults"></div>
+        </div>
+      </div>
+
+      <div class="cart-list" id="cartList">
+        <div class="cart-empty">
+          ওপরের সার্চ বক্সে মালের নাম লিখে সিলেক্ট করুন অথবা ডিপার্টমেন্ট তালিকা থেকে <b>+ PR</b>, <b>+ GRN</b> বা <b>- Iss</b> চাপুন।
+        </div>
+      </div>
+
+      <div class="dock-footer">
+        <div class="dock-summary">
+          <span>Total Qty: <span id="cartTotalQty">0</span></span>
+          <span>Est. Value: ৳<span id="cartTotalVal">0</span></span>
+        </div>
+        <button class="btn-confirm-rcv" id="btnConfirmRcv" disabled onclick="confirmDockAction()">
+          ✓ Save GRN Receive (ডাটাবেসে সেভ করুন)
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Supplier Modal -->
+<div class="modal-backdrop" id="supplierModal">
+  <div class="modal-box">
+    <h3 id="supModalTitle">🏪 নতুন সাপ্লায়ার যোগ করুন (+ Add Supplier)</h3>
+    <input type="hidden" id="supEditId">
+    <div class="form-group">
+      <label>Supplier / Company Name (সাপ্লায়ারের নাম) *</label>
+      <input type="text" id="supNameInput" placeholder="যেমন: Unique Sewing Machineries / Maa Technology">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="form-group">
+        <label>Contact Person (যোগাযোগকারী)</label>
+        <input type="text" id="supContactInput" placeholder="যেমন: Mr. Jakir">
+      </div>
+      <div class="form-group">
+        <label>Mobile / Phone (মোবাইল)</label>
+        <input type="text" id="supPhoneInput" placeholder="যেমন: 017XXXXXXXX">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Market / Address (ঠিকানা)</label>
+      <input type="text" id="supAddressInput" placeholder="যেমন: Gulistan / Banshal / Uttara, Dhaka">
+    </div>
+    <div class="form-group">
+      <label>Category / Items Supplied (কী ধরনের মাল দেয়)</label>
+      <input type="text" id="supCategoryInput" placeholder="যেমন: Spare Parts, Needles, Electronics">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#e2e8f0;" onclick="closeModal('supplierModal')">Cancel</button>
+      <button class="btn btn-navy" onclick="saveSupplier()">✓ Save Supplier</button>
+    </div>
+  </div>
+</div>
+
+<!-- Printable PR / GRN Voucher Modal -->
+<div class="modal-backdrop" id="voucherModal">
+  <div class="modal-box" style="width:680px;">
+    <div id="voucherPrintArea"></div>
+    <div class="modal-actions no-print">
+      <button class="btn" style="background:#e2e8f0;" onclick="closeModal('voucherModal')">Close</button>
+      <button class="btn btn-navy" onclick="window.print()">🖨️ Print / Save PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- Smart Excel Import Modal -->
+<div class="modal-backdrop" id="importModal">
+  <div class="modal-box">
+    <h3>📥 ডিপার্টমেন্ট এক্সেল আপলোড (Import Excel)</h3>
+    <div class="form-group">
+      <label>১. কোন ডিপার্টমেন্টের ফাইল?</label>
+      <select id="impDept"></select>
+    </div>
+
+    <div class="form-group">
+      <label>২. এক্সেল ফাইলটি কী হিসেবে আপলোড করবেন?</label>
+      <div class="import-mode-box">
+        <label class="radio-option">
+          <input type="radio" name="impMode" value="STOCK" checked onchange="toggleImpCarryBox()">
+          <div>
+            <b style="color:#1d4ed8;">📦 স্টোরের বর্তমান স্টক (Available / Opening Stock)</b><br>
+            <span style="color:#475569;font-size:11.5px;">স্টোরে আগে থেকে জমা থাকা সব আইটেম ও পরিমাণ একসাথে <b>Stock (আছে)</b> কলামে বসবে।</span>
+          </div>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="impMode" value="REQ" onchange="toggleImpCarryBox()">
+          <div>
+            <b style="color:#0d5c63;">📋 নতুন মাসের চাহিদা (Monthly Requisition)</b><br>
+            <span style="color:#475569;font-size:11.5px;">নতুন পারচেজ চাহিদা হিসেবে <b>Req Qty</b> কলামে যোগ হবে।</span>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>৩. এক্সেল ফাইল সিলেক্ট করুন (.xlsx / .xls / .csv)</label>
+      <input type="file" id="impFile" accept=".xlsx,.xls,.csv">
+    </div>
+
+    <div class="form-group" id="impCarryWrap" style="display:none;align-items:center;gap:8px;margin-top:8px;">
+      <input type="checkbox" id="impCarry" style="width:auto;">
+      <label for="impCarry" style="margin:0;font-weight:600;">আগের মাসের বাকি (Pending) মাল নতুন চাহিদার সাথে যোগ করুন</label>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" style="background:#e2e8f0;" onclick="closeModal('importModal')">Cancel</button>
+      <button class="btn btn-teal" onclick="processDeptExcel()">✓ Upload & Save All</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="newMonthModal">
+  <div class="modal-box">
+    <h3>📅 নতুন মাস শুরু করুন (Archive & Next Month)</h3>
+    <p style="font-size:12px;color:#475569;margin-bottom:10px;">নতুন মাস শুরু করলে বর্তমান মাসের অবশিষ্ট স্টক (Balance) পরের মাসের শুরুর স্টক (Opening Stock) হিসেবে থেকে যাবে এবং নতুন চাহিদা রিসেট হবে।</p>
+    <div class="form-group">
+      <label>নতুন মাসের নাম লিখুন (যেমন: Dec-2026 বা Jan-2027)</label>
+      <input type="text" id="newCycleInput" placeholder="Dec-2026">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#e2e8f0;" onclick="closeModal('newMonthModal')">Cancel</button>
+      <button class="btn btn-navy" onclick="confirmNewMonth()">Archive & Start New Month</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="addModal">
+  <div class="modal-box">
+    <h3>+ নতুন আইটেম যোগ করুন</h3>
+    <div class="form-group">
+      <label>Department</label>
+      <select id="newDept"></select>
+    </div>
+    <div class="form-group">
+      <label>Item Name (মালের নাম)</label>
+      <input type="text" id="newName" placeholder="যেমন: Juki Bobbin Case">
+    </div>
+    <div class="form-group">
+      <label>Part No / Model / Spec</label>
+      <input type="text" id="newSpec" placeholder="যেমন: DDL-900A">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="form-group">
+        <label>Unit</label>
+        <input type="text" id="newUnit" value="PCS">
+      </div>
+      <div class="form-group">
+        <label>Rate (৳)</label>
+        <input type="number" id="newPrice" value="0" min="0" step="any">
+      </div>
+      <div class="form-group">
+        <label>Opening Stock (বর্তমানে আছে)</label>
+        <input type="number" id="newOpenStock" value="0" min="0" step="any">
+      </div>
+      <div class="form-group">
+        <label>New Req. Qty (নতুন চাহিদা)</label>
+        <input type="number" id="newReq" value="0" min="0" step="any">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#e2e8f0;" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn btn-navy" onclick="saveNewItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="newDeptModal">
+  <div class="modal-box">
+    <h3>🏢 নতুন ডিপার্টমেন্ট তৈরি করুন (+ New Dept)</h3>
+    <div class="form-group">
+      <label>Department Name (ডিপার্টমেন্টের নাম)</label>
+      <input type="text" id="newDeptNameInput" placeholder="যেমন: Packaging, Dyeing, Cutting">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#e2e8f0;" onclick="closeModal('newDeptModal')">Cancel</button>
+      <button class="btn btn-teal" onclick="confirmNewDept()">Create Department</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="exportModal">
+  <div class="modal-box">
+    <h3>📤 এক্সেল ফাইল ডাউনলোড করুন (Export Excel)</h3>
+    <div class="form-group">
+      <label>কোন রিপোর্ট ডাউনলোড করবেন?</label>
+      <select id="expScope">
+        <option value="ALL">📊 All Departments + Suppliers, PR, GRN & Issue Logs (পূর্ণাঙ্গ মাস্টার এক্সেল)</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#e2e8f0;" onclick="closeModal('exportModal')">Cancel</button>
+      <button class="btn btn-green" onclick="downloadERPExcel()">⬇ Download .xlsx</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="itemEditModal">
+  <div class="modal-box">
+    <h3>✏️ আইটেম কারেকশন (Req / Rcvd / Issued / Rate)</h3>
+    <p id="ieTitle" style="font-size:13px;font-weight:700;color:#0d5c63;margin-bottom:10px;"></p>
+    <input type="hidden" id="ieCode">
+    <input type="hidden" id="ieDept">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="form-group">
+        <label>Req Qty (চাহিদা)</label>
+        <input type="number" id="ieReq" min="0" step="any">
+      </div>
+      <div class="form-group">
+        <label>Total Rcvd (মোট আসছে)</label>
+        <input type="number" id="ieRcvd" min="0" step="any">
+      </div>
+      <div class="form-group">
+        <label>Total Issued (মোট খরচ)</label>
+        <input type="number" id="ieIssued" min="0" step="any">
+      </div>
+      <div class="form-group">
+        <label>Rate (৳)</label>
+        <input type="number" id="iePrice" min="0" step="any">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#e2e8f0;" onclick="closeModal('itemEditModal')">Cancel</button>
+      <button class="btn btn-navy" onclick="saveItemDirectEdit()">✓ Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="editLogModal">
+  <div class="modal-box">
+    <h3 id="editLogModalHeading">✏️ লগ কারেকশন (Edit Log)</h3>
+    <p id="editLogItemTitle" style="font-size:13px;font-weight:700;color:#0d5c63;margin-bottom:10px;"></p>
+    <input type="hidden" id="editLogId">
+    <input type="hidden" id="editLogType">
+    <div class="form-group">
+      <label>Date (তারিখ)</label>
+      <input type="date" id="editLogDate">
+    </div>
+    <div class="form-group" id="editLogIssuedToWrap" style="display:none;">
+      <label>Issued To (কার কাছে দেওয়া হয়েছে)</label>
+      <input type="text" id="editLogIssuedTo">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="form-group">
+        <label>সঠিক পরিমাণ (Qty)</label>
+        <input type="number" id="editLogQty" min="0.01" step="any">
+      </div>
+      <div class="form-group">
+        <label>সঠিক রেট (৳)</label>
+        <input type="number" id="editLogPrice" min="0" step="any">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#e2e8f0;" onclick="closeModal('editLogModal')">Cancel</button>
+      <button class="btn btn-navy" onclick="saveEditedLog()">✓ Update Correction</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="usersModal">
+  <div class="modal-box">
+    <h3>👥 ইউজার ম্যানেজমেন্ট (Admin Only)</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="usrName" placeholder="যেমন: operator2">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="text" id="usrPass" placeholder="পাসওয়ার্ড">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="usrFull" placeholder="ইউজারের নাম">
+      </div>
+      <div class="form-group">
+        <label>Permission Role</label>
+        <select id="usrRole">
+          <option value="OPERATOR">Posting Only (করেকশন বন্ধ)</option>
+          <option value="ADMIN">Admin (সব অ্যাক্সেস)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-teal" style="width:100%;justify-content:center;margin-bottom:12px;" onclick="saveNewOrUpdatedUser()">+ Add / Update User</button>
+    <div id="usersListContainer" style="border-top:1px solid #cbd5e1;padding-top:10px;font-size:12.5px;"></div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#e2e8f0;" onclick="closeModal('usersModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="loader-overlay" id="loader">⏳ লোড হচ্ছে...</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// =========================================================
+// AUTONOMOUS CLOUDFLARE WORKER -> ONEDRIVE EXCEL ENGINE
+// =========================================================
+const WORKER_API_URL = "https://iflerp-sync.mdmontazahammed433.workers.dev";
+const SYSTEM_SHEETS = ['Suppliers', 'PR_Log', 'Receive_Log', 'Issue_Log', 'Settings', 'Users'];
+const SESSION_STORAGE_KEY = 'ifl_erp_session';
+
+let currentUser = null;
+let erpState = {
+  activeCycle: 'Nov-2026',
+  departments: ['Spare Parts', 'Electronics', 'Production Items', 'Ribbon & Shade', 'Needles', 'IT Items'],
+  suppliers: [],
+  items: [],
+  prLogs: [],
+  logs: [],
+  issueLogs: [],
+  users: [
+    { username: 'admin', password: '1234', role: 'ADMIN', fullName: 'Admin (Montaz)' },
+    { username: 'store', password: '1234', role: 'OPERATOR', fullName: 'Store / Receive Operator' }
+  ],
+  archives: {}
+};
+
+let activeTab = '';
+let dockMode = 'RECEIVE'; // 'PR', 'RECEIVE' (GRN), 'ISSUE'
+let showOnlyPending = true;
+let deptSearchQuery = '';
+let supSearchQuery = '';
+let pageLimit = 60;
+let logDateFilter = '';
+let logDeptFilter = 'ALL';
+let logSupplierFilter = 'ALL';
+let prStatusFilter = 'ALL';
+
+let prCart = [];
+let receiveCart = [];
+let issueCart = [];
+let _searchTimer = null;
+let _saveQueue = Promise.resolve();
+
+function isAdmin() {
+  return currentUser && String(currentUser.role).toUpperCase() === 'ADMIN';
+}
+
+function getTodayISO() {
+  const d = new Date();
+  const off = d.getTimezoneOffset();
+  return new Date(d.getTime() - off * 60000).toISOString().split('T')[0];
+}
+
+function setLoading(show, msg) {
+  const el = document.getElementById('loader');
+  el.textContent = msg || '⏳ লোড হচ্ছে...';
+  el.style.display = show ? 'flex' : 'none';
+}
+
+function setSyncPill(state, text) {
+  const pill = document.getElementById('syncStatusPill');
+  if (!pill) return;
+  clearTimeout(window._syncPillTimer);
+  if (!state) {
+    pill.style.display = 'none';
+    pill.className = 'sync-pill';
+    return;
+  }
+  pill.className = 'sync-pill ' + state;
+  pill.textContent = text;
+  pill.style.display = 'inline-block';
+  if (state === 'synced') {
+    window._syncPillTimer = setTimeout(() => { pill.style.display = 'none'; }, 2500);
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+
+// =========================================================
+// CLOUDFLARE WORKER API SYNC (READ & WRITE EXCEL)
+// =========================================================
+async function loadWorkbookFromOneDrive(silent) {
+  if (!silent) setLoading(true, '⏳ সার্ভার থেকে Excel ডাটাবেস লোড হচ্ছে...');
+  try {
+    const dlResp = await fetch(`${WORKER_API_URL}/file?t=${Date.now()}`);
+
+    if (dlResp.status === 404) {
+      if (!silent) setLoading(true, '📁 নতুন Excel ডাটাবেস তৈরি হচ্ছে...');
+      await saveWorkbookToOneDrive(true);
+      if (!silent) setLoading(false);
+      return;
+    }
+
+    if (!dlResp.ok) {
+      let errMsg = dlResp.statusText;
+      try {
+        const errJson = await dlResp.json();
+        errMsg = errJson.error || JSON.stringify(errJson);
+      } catch (_) {}
+      throw new Error('সার্ভার ডাটা লোড এরর: ' + errMsg);
+    }
+
+    const arrayBuf = await dlResp.arrayBuffer();
+    const wb = XLSX.read(new Uint8Array(arrayBuf), { type: 'array' });
+    parseExcelWorkbookToState(wb);
+
+    if (!silent) setLoading(false);
+  } catch (err) {
+    if (!silent) setLoading(false);
+    throw err;
+  }
+}
+
+function parseExcelDate(val) {
+  if (typeof val === 'number') {
+    const dt = XLSX.SSF.parse_date_code(val);
+    if (dt) return `${dt.y}-${String(dt.m).padStart(2,'0')}-${String(dt.d).padStart(2,'0')}`;
+  }
+  return String(val || '').trim();
+}
+
+function parseExcelWorkbookToState(wb) {
+  let activeCycle = 'Nov-2026';
+  if (wb.Sheets['Settings']) {
+    const sRows = XLSX.utils.sheet_to_json(wb.Sheets['Settings'], { defval: '' });
+    const found = sRows.find(r => String(r.Setting_Key || '').trim() === 'ACTIVE_CYCLE');
+    if (found && found.Setting_Value) activeCycle = String(found.Setting_Value).trim();
+  }
+
+  let users = [];
+  if (wb.Sheets['Users']) {
+    const uRows = XLSX.utils.sheet_to_json(wb.Sheets['Users'], { defval: '' });
+    users = uRows.filter(r => r.Username).map(r => ({
+      username: String(r.Username).trim(),
+      password: String(r.Password).trim(),
+      role: String(r.Role || 'OPERATOR').trim().toUpperCase() === 'ADMIN' ? 'ADMIN' : 'OPERATOR',
+      fullName: String(r.Full_Name || r.Username).trim()
+    }));
+  }
+  if (users.length === 0) {
+    users = [
+      { username: 'admin', password: '1234', role: 'ADMIN', fullName: 'Admin (Montaz)' },
+      { username: 'store', password: '1234', role: 'OPERATOR', fullName: 'Store / Receive Operator' }
+    ];
+  }
+
+  // Parse Suppliers Sheet
+  let suppliers = [];
+  if (wb.Sheets['Suppliers']) {
+    const supRows = XLSX.utils.sheet_to_json(wb.Sheets['Suppliers'], { defval: '' });
+    for (let i = 0; i < supRows.length; i++) {
+      const r = supRows[i];
+      const name = String(r.Supplier_Name || '').trim();
+      if (!name) continue;
+      suppliers.push({
+        supId: String(r.Supplier_ID || ('SUP-' + String(i + 1).padStart(3, '0'))).trim(),
+        name: name,
+        contact: String(r.Contact_Person || '').trim(),
+        phone: String(r.Phone || '').trim(),
+        address: String(r.Address || '').trim(),
+        category: String(r.Category || '').trim()
+      });
+    }
+  }
+
+  // Parse PR_Log
+  let prLogs = [];
+  if (wb.Sheets['PR_Log']) {
+    const pRows = XLSX.utils.sheet_to_json(wb.Sheets['PR_Log'], { defval: '' });
+    for (let i = 0; i < pRows.length; i++) {
+      const r = pRows[i];
+      const prNo = String(r.PR_No || '').trim();
+      const code = String(r.Item_Code || '').trim();
+      if (!prNo && !code) continue;
+      const qty = Number(r.PR_Qty) || 0;
+      const price = Number(r.Est_Price) || 0;
+      prLogs.push({
+        prId: String(r.PR_Row_ID || ('PRR-' + i)),
+        prNo: prNo,
+        date: parseExcelDate(r.PR_Date),
+        dept: String(r.Department || '').trim(),
+        code: code,
+        name: String(r.Item_Name || '').trim(),
+        spec: String(r.Spec || '').trim(),
+        unit: String(r.Unit || 'PCS').trim(),
+        qty: qty,
+        grnRcvdQty: Number(r.GRN_Rcvd_Qty) || 0,
+        price: price,
+        total: Number(r.Total_Est) || (qty * price),
+        remarks: String(r.Remarks || '').trim(),
+        status: String(r.Approval_Status || 'Pending').trim(),
+        requestedBy: String(r.Requested_By || '').trim(),
+        approvedBy: String(r.Approved_By || '').trim(),
+        cycle: String(r.Cycle_Month || activeCycle).trim()
+      });
+    }
+    prLogs.reverse();
+  }
+
+  // Parse Receive_Log (GRN)
+  let logs = [];
+  const rcvSummaryAll = {};
+  if (wb.Sheets['Receive_Log']) {
+    const lRows = XLSX.utils.sheet_to_json(wb.Sheets['Receive_Log'], { defval: '' });
+    for (let i = 0; i < lRows.length; i++) {
+      const r = lRows[i];
+      const code = String(r.Item_Code || '').trim();
+      if (!code && !r.Log_ID) continue;
+      const qty = Number(r.Rcvd_Qty) || 0;
+      const price = Number(r.Unit_Price) || 0;
+      const cycle = String(r.Cycle_Month || activeCycle).trim();
+      const dStr = parseExcelDate(r.Receive_Date);
+
+      if (code) {
+        if (!rcvSummaryAll[code]) rcvSummaryAll[code] = { qty: 0, maxDate: '' };
+        rcvSummaryAll[code].qty += qty;
+        if (dStr && dStr > rcvSummaryAll[code].maxDate) rcvSummaryAll[code].maxDate = dStr;
+      }
+
+      logs.push({
+        logId: String(r.Log_ID || ('GRN-' + i)),
+        grnNo: String(r.GRN_No || r.Log_ID || '').trim(),
+        prNo: String(r.PR_No || '').trim(),
+        supplier: String(r.Supplier_Name || '').trim(),
+        challan: String(r.Supplier_Challan || '').trim(),
+        date: dStr,
+        dept: String(r.Department || '').trim(),
+        code: code,
+        name: String(r.Item_Name || '').trim(),
+        spec: String(r.Spec || '').trim(),
+        unit: String(r.Unit || 'PCS').trim(),
+        qty: qty,
+        price: price,
+        total: Number(r.Total_Amount) || (qty * price),
+        cycle: cycle,
+        postedBy: String(r.Posted_By || '').trim()
+      });
+    }
+    logs.reverse();
+  }
+
+  // Parse Issue_Log
+  let issueLogs = [];
+  const issSummaryAll = {};
+  if (wb.Sheets['Issue_Log']) {
+    const iRows = XLSX.utils.sheet_to_json(wb.Sheets['Issue_Log'], { defval: '' });
+    for (let i = 0; i < iRows.length; i++) {
+      const r = iRows[i];
+      const code = String(r.Item_Code || '').trim();
+      if (!code && !r.Log_ID) continue;
+      const qty = Number(r.Issued_Qty) || 0;
+      const price = Number(r.Unit_Price) || 0;
+      const cycle = String(r.Cycle_Month || activeCycle).trim();
+      const dStr = parseExcelDate(r.Issue_Date);
+
+      if (code) {
+        if (!issSummaryAll[code]) issSummaryAll[code] = { qty: 0, maxDate: '' };
+        issSummaryAll[code].qty += qty;
+        if (dStr && dStr > issSummaryAll[code].maxDate) issSummaryAll[code].maxDate = dStr;
+      }
+
+      issueLogs.push({
+        logId: String(r.Log_ID || ('ISS-' + i)),
+        date: dStr,
+        dept: String(r.Department || '').trim(),
+        code: code,
+        name: String(r.Item_Name || '').trim(),
+        spec: String(r.Spec || '').trim(),
+        unit: String(r.Unit || 'PCS').trim(),
+        qty: qty,
+        price: price,
+        total: Number(r.Total_Amount) || (qty * price),
+        issuedTo: String(r.Issued_To || 'Production / Floor').trim(),
+        cycle: cycle,
+        postedBy: String(r.Posted_By || '').trim()
+      });
+    }
+    issueLogs.reverse();
+  }
+
+  const departments = [];
+  const items = [];
+  const archives = {};
+
+  for (const sheetName of wb.SheetNames) {
+    if (sheetName.indexOf('Archive_') === 0) {
+      archives[sheetName] = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+      continue;
+    }
+    if (SYSTEM_SHEETS.indexOf(sheetName) !== -1) continue;
+
+    departments.push(sheetName);
+    const dRows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+    for (let i = 0; i < dRows.length; i++) {
+      const r = dRows[i];
+      const code = String(r.Item_Code || '').trim();
+      const name = String(r.Item_Name || '').trim();
+      if (!code && !name) continue;
+
+      const req = Number(r.Req_Qty) || 0;
+      const sumRcv = rcvSummaryAll[code];
+      const sumIss = issSummaryAll[code];
+
+      const rcvd = sumRcv ? Math.max(0, sumRcv.qty) : (Number(r.Total_Rcvd) || 0);
+      const issued = sumIss ? Math.max(0, sumIss.qty) : (Number(r.Total_Issued) || 0);
+      const stock = Math.max(0, rcvd - issued);
+      const pending = Math.max(0, req - rcvd);
+
+      const lastDate = rcvd > 0 ? ((sumRcv && sumRcv.maxDate) ? sumRcv.maxDate : String(r.Last_Rcvd_Date || '').trim()) : '';
+      const status = req === 0 ? 'No Req' : (rcvd >= req ? 'Done' : (rcvd > 0 ? 'Partial' : 'Pending'));
+
+      items.push({
+        rowIdx: i + 2,
+        dept: sheetName,
+        code: code,
+        name: name,
+        spec: String(r.Spec_Model || '').trim(),
+        unit: String(r.Unit || 'PCS').trim(),
+        price: Number(r.Unit_Price) || 0,
+        req: req,
+        rcvd: rcvd,
+        issued: issued,
+        stock: stock,
+        pending: pending,
+        lastDate: lastDate,
+        status: status
+      });
+    }
+  }
+
+  erpState = { activeCycle, departments, suppliers, items, prLogs, logs, issueLogs, users, archives };
+}
+
+function buildExcelBlobFromState() {
+  const wb = XLSX.utils.book_new();
+
+  // 1. Suppliers Sheet
+  const supRows = erpState.suppliers.map(s => ({
+    'Supplier_ID': s.supId,
+    'Supplier_Name': s.name,
+    'Contact_Person': s.contact || '',
+    'Phone': s.phone || '',
+    'Address': s.address || '',
+    'Category': s.category || ''
+  }));
+  const wsSup = XLSX.utils.json_to_sheet(supRows.length ? supRows : [{
+    'Supplier_ID': '', 'Supplier_Name': '', 'Contact_Person': '', 'Phone': '', 'Address': '', 'Category': ''
+  }]);
+  XLSX.utils.book_append_sheet(wb, wsSup, 'Suppliers');
+
+  // 2. PR_Log Sheet
+  const orderedPrLogs = [...erpState.prLogs].reverse().map(p => ({
+    'PR_Row_ID': p.prId,
+    'PR_No': p.prNo,
+    'PR_Date': p.date,
+    'Department': p.dept,
+    'Item_Code': p.code,
+    'Item_Name': p.name,
+    'Spec': p.spec || '',
+    'Unit': p.unit || 'PCS',
+    'PR_Qty': Number(p.qty) || 0,
+    'GRN_Rcvd_Qty': Number(p.grnRcvdQty) || 0,
+    'Est_Price': Number(p.price) || 0,
+    'Total_Est': Number(p.total) || 0,
+    'Remarks': p.remarks || '',
+    'Approval_Status': p.status || 'Pending',
+    'Requested_By': p.requestedBy || '',
+    'Approved_By': p.approvedBy || '',
+    'Cycle_Month': p.cycle || erpState.activeCycle
+  }));
+  const wsPr = XLSX.utils.json_to_sheet(orderedPrLogs.length ? orderedPrLogs : [{
+    'PR_Row_ID': '', 'PR_No': '', 'PR_Date': '', 'Department': '', 'Item_Code': '', 'Item_Name': '',
+    'Spec': '', 'Unit': '', 'PR_Qty': '', 'GRN_Rcvd_Qty': '', 'Est_Price': '', 'Total_Est': '',
+    'Remarks': '', 'Approval_Status': '', 'Requested_By': '', 'Approved_By': '', 'Cycle_Month': ''
+  }]);
+  XLSX.utils.book_append_sheet(wb, wsPr, 'PR_Log');
+
+  // 3. Receive_Log (GRN) Sheet
+  const orderedLogs = [...erpState.logs].reverse().map(l => ({
+    'Log_ID': l.logId,
+    'GRN_No': l.grnNo || l.logId,
+    'PR_No': l.prNo || '',
+    'Receive_Date': l.date,
+    'Department': l.dept,
+    'Item_Code': l.code,
+    'Item_Name': l.name,
+    'Spec': l.spec || '',
+    'Unit': l.unit || 'PCS',
+    'Rcvd_Qty': Number(l.qty) || 0,
+    'Unit_Price': Number(l.price) || 0,
+    'Total_Amount': Number(l.total) || 0,
+    'Supplier_Name': l.supplier || '',
+    'Supplier_Challan': l.challan || '',
+    'Cycle_Month': l.cycle || erpState.activeCycle,
+    'Posted_By': l.postedBy || ''
+  }));
+  const wsLog = XLSX.utils.json_to_sheet(orderedLogs.length ? orderedLogs : [{
+    'Log_ID': '', 'GRN_No': '', 'PR_No': '', 'Receive_Date': '', 'Department': '', 'Item_Code': '', 'Item_Name': '',
+    'Spec': '', 'Unit': '', 'Rcvd_Qty': '', 'Unit_Price': '', 'Total_Amount': '', 'Supplier_Name': '', 'Supplier_Challan': '', 'Cycle_Month': '', 'Posted_By': ''
+  }]);
+  XLSX.utils.book_append_sheet(wb, wsLog, 'Receive_Log');
+
+  // 4. Issue_Log Sheet
+  const orderedIssLogs = [...erpState.issueLogs].reverse().map(l => ({
+    'Log_ID': l.logId,
+    'Issue_Date': l.date,
+    'Department': l.dept,
+    'Item_Code': l.code,
+    'Item_Name': l.name,
+    'Spec': l.spec || '',
+    'Unit': l.unit || 'PCS',
+    'Issued_Qty': Number(l.qty) || 0,
+    'Unit_Price': Number(l.price) || 0,
+    'Total_Amount': Number(l.total) || 0,
+    'Issued_To': l.issuedTo || '',
+    'Cycle_Month': l.cycle || erpState.activeCycle,
+    'Posted_By': l.postedBy || ''
+  }));
+  const wsIssLog = XLSX.utils.json_to_sheet(orderedIssLogs.length ? orderedIssLogs : [{
+    'Log_ID': '', 'Issue_Date': '', 'Department': '', 'Item_Code': '', 'Item_Name': '',
+    'Spec': '', 'Unit': '', 'Issued_Qty': '', 'Unit_Price': '', 'Total_Amount': '', 'Issued_To': '', 'Cycle_Month': '', 'Posted_By': ''
+  }]);
+  XLSX.utils.book_append_sheet(wb, wsIssLog, 'Issue_Log');
+
+  // 5. Settings & Users
+  const wsSet = XLSX.utils.json_to_sheet([{ 'Setting_Key': 'ACTIVE_CYCLE', 'Setting_Value': erpState.activeCycle }]);
+  XLSX.utils.book_append_sheet(wb, wsSet, 'Settings');
+
+  const uRows = erpState.users.map(u => ({
+    'Username': u.username,
+    'Password': u.password,
+    'Role': u.role,
+    'Full_Name': u.fullName
+  }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(uRows), 'Users');
+
+  // 6. Department Sheets
+  for (const dept of erpState.departments) {
+    const dItems = erpState.items.filter(x => x.dept === dept);
+    const rows = dItems.map(it => {
+      const req = Number(it.req) || 0;
+      const rcvd = Number(it.rcvd) || 0;
+      const issued = Number(it.issued) || 0;
+      const stock = Math.max(0, rcvd - issued);
+      const pend = Math.max(0, req - rcvd);
+      const st = req === 0 ? 'No Req' : (rcvd >= req ? 'Done' : (rcvd > 0 ? 'Partial' : 'Pending'));
+      return {
+        'Item_Code': it.code,
+        'Item_Name': it.name,
+        'Spec_Model': it.spec || '',
+        'Unit': it.unit || 'PCS',
+        'Unit_Price': Number(it.price) || 0,
+        'Req_Qty': req,
+        'Total_Rcvd': rcvd,
+        'Total_Issued': issued,
+        'Stock_Balance': stock,
+        'Pending_Qty': pend,
+        'Last_Rcvd_Date': it.lastDate || '',
+        'Status': st
+      };
+    });
+
+    const wsDept = XLSX.utils.json_to_sheet(rows.length ? rows : [{
+      'Item_Code': '', 'Item_Name': '', 'Spec_Model': '', 'Unit': '', 'Unit_Price': '',
+      'Req_Qty': '', 'Total_Rcvd': '', 'Total_Issued': '', 'Stock_Balance': '', 'Pending_Qty': '', 'Last_Rcvd_Date': '', 'Status': ''
+    }]);
+
+    for (let i = 0; i < rows.length; i++) {
+      const r = i + 2;
+      wsDept[`G${r}`] = { t: 'n', v: rows[i].Total_Rcvd, f: `SUMIFS(Receive_Log!$J:$J, Receive_Log!$F:$F, A${r})` };
+      wsDept[`H${r}`] = { t: 'n', v: rows[i].Total_Issued, f: `SUMIFS(Issue_Log!$H:$H, Issue_Log!$D:$D, A${r})` };
+      wsDept[`I${r}`] = { t: 'n', v: rows[i].Stock_Balance, f: `MAX(0, G${r}-H${r})` };
+      wsDept[`J${r}`] = { t: 'n', v: rows[i].Pending_Qty, f: `MAX(0, F${r}-G${r})` };
+      wsDept[`L${r}`] = { t: 's', v: rows[i].Status, f: `IF(F${r}=0, "No Req", IF(G${r}>=F${r}, "Done", IF(G${r}>0, "Partial", "Pending")))` };
+    }
+
+    XLSX.utils.book_append_sheet(wb, wsDept, dept.substring(0, 31));
+  }
+
+  for (const archName of Object.keys(erpState.archives || {})) {
+    const aRows = erpState.archives[archName];
+    if (aRows && aRows.length) {
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(aRows), archName.substring(0, 31));
+    }
+  }
+
+  const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  return new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+function queueOneDriveSave() {
+  setSyncPill('saving', '⏳ Cloud-এ সেভ হচ্ছে...');
+  _saveQueue = _saveQueue.then(() => saveWorkbookToOneDrive(false)).catch(err => {
+    setSyncPill('', '');
+    alert('Save Error: ' + err.message);
+  });
+  return _saveQueue;
+}
+
+async function saveWorkbookToOneDrive(isInitialCreate) {
+  const blob = buildExcelBlobFromState();
+  const resp = await fetch(`${WORKER_API_URL}/file`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    },
+    body: blob
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text();
+    throw new Error(errText || resp.statusText);
+  }
+
+  if (!isInitialCreate) setSyncPill('synced', '✓ Cloud Synced');
+}
+
+// =========================================================
+// LOGIN & PERSISTENT SESSION (STAY LOGGED IN ON REFRESH)
+// =========================================================
+async function handleLogin() {
+  const u = document.getElementById('loginUserInput').value.trim();
+  const p = document.getElementById('loginPassInput').value.trim();
+  if (!u || !p) { alert('ইউজারনেম এবং পাসওয়ার্ড দিন'); return; }
+
+  setLoading(true, '🔐 লগইন ও ডাটাবেস যাচাই হচ্ছে...');
+  try {
+    await loadWorkbookFromOneDrive(true);
+    const matched = erpState.users.find(
+      x => x.username.toLowerCase() === u.toLowerCase() && x.password === p
+    );
+    setLoading(false);
+    if (!matched) {
+      alert('ভুল ইউজারনেম বা পাসওয়ার্ড!');
+      return;
+    }
+    currentUser = { username: matched.username, role: matched.role, fullName: matched.fullName };
+    try { localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentUser)); } catch (_) {}
+    initAuthenticatedApp();
+  } catch (err) {
+    setLoading(false);
+    alert('Error: ' + err.message);
+  }
+}
+
+function handleLogout() {
+  if (!confirm('লগআউট করতে চান?')) return;
+  currentUser = null;
+  try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
+  prCart = [];
+  receiveCart = [];
+  issueCart = [];
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('loginPassInput').value = '';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const saved = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.username) {
+        setLoading(true, '🔄 সেশন রিস্টোর ও ডাটা লোড হচ্ছে...');
+        await loadWorkbookFromOneDrive(true);
+        const validUser = erpState.users.find(
+          u => u.username.toLowerCase() === String(parsed.username).toLowerCase()
+        );
+        setLoading(false);
+        if (validUser) {
+          currentUser = { username: validUser.username, role: validUser.role, fullName: validUser.fullName };
+          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentUser));
+          initAuthenticatedApp();
+          return;
+        } else {
+          localStorage.removeItem(SESSION_STORAGE_KEY);
+        }
+      }
+    }
+  } catch (err) {
+    setLoading(false);
+  }
+});
+
+function initAuthenticatedApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appShell').style.display = 'flex';
+  document.getElementById('loggedUserName').textContent = `${currentUser.fullName} (@${currentUser.username})`;
+  document.getElementById('cycleBadge').textContent = erpState.activeCycle;
+
+  const roleBadge = document.getElementById('userRoleBadge');
+  if (isAdmin()) {
+    roleBadge.textContent = '👑 ADMIN (Full Access)';
+    roleBadge.className = 'role-badge role-admin';
+  } else {
+    roleBadge.textContent = '📝 STORE / PR OPERATOR';
+    roleBadge.className = 'role-badge role-operator';
+  }
+
+  renderHeaderActions();
+  document.getElementById('rcvDate').value = getTodayISO();
+  if (!activeTab && erpState.departments.length > 0) {
+    activeTab = erpState.departments[0];
+  }
+  populateApprovedPrDropdown();
+  populateSuppliersDropdown();
+  renderLeftPanel();
+  renderDock();
+}
+
+function renderHeaderActions() {
+  const box = document.getElementById('headerActions');
+  if (isAdmin()) {
+    box.innerHTML = `
+      <button class="btn btn-amber" onclick="openImportModal()">📥 Import Excel</button>
+      <button class="btn btn-green" onclick="openExportModal()">📤 Export Excel</button>
+      <button class="btn btn-light" onclick="openNewMonthModal()">📅 New Month</button>
+      <button class="btn btn-light" onclick="openNewDeptModal()">+ New Dept</button>
+      <button class="btn btn-light" onclick="openAddModal()">+ New Item</button>
+      <button class="btn btn-light" onclick="openUsersModal()">👥 Users</button>
+      <button class="btn btn-light" onclick="forceSyncOneDrive()">↻ Sync</button>
+      <button class="btn btn-logout" onclick="handleLogout()">Logout</button>
+    `;
+  } else {
+    box.innerHTML = `
+      <button class="btn btn-light" onclick="forceSyncOneDrive()">↻ Sync</button>
+      <button class="btn btn-logout" onclick="handleLogout()">Logout</button>
+    `;
+  }
+}
+
+async function forceSyncOneDrive() {
+  try {
+    await loadWorkbookFromOneDrive(false);
+    document.getElementById('cycleBadge').textContent = erpState.activeCycle;
+    populateApprovedPrDropdown();
+    populateSuppliersDropdown();
+    renderLeftPanel();
+    renderDock();
+    showToast('✓ সর্বশেষ ডাটা লোড হয়েছে!');
+  } catch (err) {
+    alert('Sync Error: ' + err.message);
+  }
+}
+
+function setMobilePane(pane) {
+  const left = document.getElementById('leftPanel');
+  const right = document.getElementById('rightPanel');
+  const bRcv = document.getElementById('mobBtnReceive');
+  const bDept = document.getElementById('mobBtnDept');
+  if (pane === 'receive') {
+    right.classList.remove('mobile-hide');
+    left.classList.add('mobile-hide');
+    bRcv.classList.add('active');
+    bDept.classList.remove('active');
+  } else {
+    left.classList.remove('mobile-hide');
+    right.classList.add('mobile-hide');
+    bDept.classList.add('active');
+    bRcv.classList.remove('active');
+  }
+}
+
+// =========================================================
+// SUPPLIERS DIRECTORY & LEDGER MANAGEMENT
+// =========================================================
+function populateSuppliersDropdown(selectName) {
+  const sel = document.getElementById('grnSupplierSelect');
+  if (!sel) return;
+  const currentVal = selectName !== undefined ? selectName : sel.value;
+  const opts = erpState.suppliers.map(s =>
+    `<option value="${s.name}" ${s.name === currentVal ? 'selected' : ''}>${s.name}${s.phone ? ' (' + s.phone + ')' : ''}</option>`
+  ).join('');
+  sel.innerHTML = `<option value="">-- Select Supplier --</option>` + opts;
+}
+
+function openSupplierModal(supId) {
+  document.getElementById('supEditId').value = supId || '';
+  if (supId) {
+    const s = erpState.suppliers.find(x => x.supId === supId);
+    if (!s) return;
+    document.getElementById('supModalTitle').textContent = '✏️ সাপ্লায়ার তথ্য আপডেট (Edit Supplier)';
+    document.getElementById('supNameInput').value = s.name;
+    document.getElementById('supContactInput').value = s.contact;
+    document.getElementById('supPhoneInput').value = s.phone;
+    document.getElementById('supAddressInput').value = s.address;
+    document.getElementById('supCategoryInput').value = s.category;
+  } else {
+    document.getElementById('supModalTitle').textContent = '🏪 নতুন সাপ্লায়ার যোগ করুন (+ Add Supplier)';
+    document.getElementById('supNameInput').value = '';
+    document.getElementById('supContactInput').value = '';
+    document.getElementById('supPhoneInput').value = '';
+    document.getElementById('supAddressInput').value = '';
+    document.getElementById('supCategoryInput').value = '';
+  }
+  document.getElementById('supplierModal').style.display = 'flex';
+}
+
+function saveSupplier() {
+  const editId = document.getElementById('supEditId').value;
+  const name = document.getElementById('supNameInput').value.trim();
+  const contact = document.getElementById('supContactInput').value.trim();
+  const phone = document.getElementById('supPhoneInput').value.trim();
+  const address = document.getElementById('supAddressInput').value.trim();
+  const category = document.getElementById('supCategoryInput').value.trim();
+
+  if (!name) { alert('সাপ্লায়ারের নাম লিখুন'); return; }
+
+  if (editId) {
+    const s = erpState.suppliers.find(x => x.supId === editId);
+    if (s) {
+      const oldName = s.name;
+      s.name = name;
+      s.contact = contact;
+      s.phone = phone;
+      s.address = address;
+      s.category = category;
+      if (oldName !== name) {
+        erpState.logs.forEach(l => { if (l.supplier === oldName) l.supplier = name; });
+      }
+    }
+  } else {
+    if (erpState.suppliers.some(s => s.name.toLowerCase() === name.toLowerCase())) {
+      alert('এই নামে সাপ্লায়ার ইতিমধ্যেই সেভ করা আছে!');
+      return;
+    }
+    const newId = `SUP-${String(erpState.suppliers.length + 1).padStart(3, '0')}`;
+    erpState.suppliers.push({ supId: newId, name, contact, phone, address, category });
+  }
+
+  closeModal('supplierModal');
+  populateSuppliersDropdown(name);
+  if (activeTab === '__SUPPLIERS__') renderLeftPanel();
+  showToast(`✓ সাপ্লায়ার "${name}" সেভ হয়েছে!`);
+  queueOneDriveSave();
+}
+
+function deleteSupplier(supId) {
+  if (!isAdmin()) return;
+  const s = erpState.suppliers.find(x => x.supId === supId);
+  if (!s) return;
+  if (!confirm(`"${s.name}" সাপ্লায়ারটি ডিলিট করতে চান?`)) return;
+  erpState.suppliers = erpState.suppliers.filter(x => x.supId !== supId);
+  populateSuppliersDropdown();
+  renderLeftPanel();
+  showToast('সাপ্লায়ার ডিলিট করা হয়েছে');
+  queueOneDriveSave();
+}
+
+function renderSuppliersView(panel, topNavHtml) {
+  const adminFlag = isAdmin();
+  const supStats = {};
+  for (const l of erpState.logs) {
+    if (!l.supplier) continue;
+    if (!supStats[l.supplier]) supStats[l.supplier] = { grnSet: new Set(), totalQty: 0, totalVal: 0, lastDate: '' };
+    supStats[l.supplier].grnSet.add(l.grnNo || l.logId);
+    supStats[l.supplier].totalQty += Number(l.qty) || 0;
+    supStats[l.supplier].totalVal += Number(l.total) || 0;
+    if (!supStats[l.supplier].lastDate || l.date > supStats[l.supplier].lastDate) supStats[l.supplier].lastDate = l.date;
+  }
+
+  let list = erpState.suppliers;
+  if (supSearchQuery.trim()) {
+    const q = supSearchQuery.toLowerCase();
+    list = list.filter(s =>
+      s.name.toLowerCase().includes(q) || s.phone.toLowerCase().includes(q) ||
+      s.address.toLowerCase().includes(q) || s.category.toLowerCase().includes(q)
+    );
+  }
+
+  let rowsHtml = '';
+  if (list.length === 0) {
+    rowsHtml = `<tr><td colspan="8" class="center" style="padding:28px;color:#64748b;">কোনো সাপ্লায়ার পাওয়া যায়নি। ডানপাশের <b>+ Add Supplier</b> বাটনে ক্লিক করে নতুন সাপ্লায়ার যোগ করুন।</td></tr>`;
+  } else {
+    for (const s of list) {
+      const st = supStats[s.name] || { grnSet: new Set(), totalQty: 0, totalVal: 0, lastDate: '—' };
+      rowsHtml += `<tr>
+        <td><span class="sku-tag">${s.supId}</span></td>
+        <td><b>${s.name}</b>${s.category ? `<span class="spec-sub">📦 ${s.category}</span>` : ''}</td>
+        <td>${s.contact || '—'}${s.phone ? `<span class="spec-sub">📞 ${s.phone}</span>` : ''}</td>
+        <td>${s.address || '—'}</td>
+        <td class="center"><b>${st.grnSet.size}</b></td>
+        ${adminFlag ? `<td class="num" style="color:#15803d;font-weight:700;">৳${Math.round(st.totalVal).toLocaleString()}</td>` : ''}
+        <td class="center" style="font-size:11.5px;">${st.lastDate}</td>
+        <td class="center" style="white-space:nowrap;">
+          <button class="btn btn-teal" style="padding:4px 8px;font-size:11px;" onclick="viewSupplierGrns('${s.name.replace(/'/g, "\\'")}')">📋 History</button>
+          <button class="btn btn-navy" style="padding:4px 8px;font-size:11px;margin-left:3px;" onclick="openSupplierModal('${s.supId}')">✏️</button>
+          ${adminFlag ? `<button class="btn btn-danger" style="margin-left:3px;" onclick="deleteSupplier('${s.supId}')">Del</button>` : ''}
+        </td>
+      </tr>`;
+    }
+  }
+
+  panel.innerHTML = `
+    <div class="panel-header">
+      ${topNavHtml}
+      <div class="panel-sub-bar">
+        <div class="dept-stats">
+          <span>🏪 <strong>Suppliers Directory & Purchase Ledger</strong> • মোট সাপ্লায়ার: <strong>${erpState.suppliers.length}</strong></span>
+        </div>
+        <div class="filter-controls">
+          <input type="text" class="search-input" placeholder="সাপ্লায়ার / মোবাইল খুঁজুন..." value="${supSearchQuery}" oninput="supSearchQuery=this.value;renderLeftPanel();">
+          <button class="btn btn-navy" onclick="openSupplierModal()">+ Add Supplier</button>
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Supplier Name / Category</th>
+            <th>Contact / Phone</th>
+            <th>Market / Address</th>
+            <th class="center">Total GRNs</th>
+            ${adminFlag ? `<th class="num">Total Purchase (৳)</th>` : ''}
+            <th class="center">Last Supply</th>
+            <th class="center">Action</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function viewSupplierGrns(supName) {
+  logSupplierFilter = supName;
+  activeTab = '__LOG__';
+  renderLeftPanel();
+}
+
+function buildPanelTopNavHtml() {
+  const stockByDept = {};
+  for (let i = 0; i < erpState.items.length; i++) {
+    const it = erpState.items[i];
+    if (it.stock > 0) stockByDept[it.dept] = (stockByDept[it.dept] || 0) + 1;
+  }
+
+  const pendingPrCount = new Set(erpState.prLogs.filter(p => p.status === 'Pending').map(p => p.prNo)).size;
+  const archKeys = Object.keys(erpState.archives || {});
+  const isSpecialTab = (activeTab === '__SUPPLIERS__' || activeTab === '__PR_LOG__' || activeTab === '__LOG__' || activeTab === '__ISS_LOG__' || activeTab === '__ARCHIVE__');
+  const optionsHtml = erpState.departments.map(d => {
+    const sCount = stockByDept[d] || 0;
+    return `<option value="${d}" ${activeTab === d ? 'selected' : ''}>${d} (${sCount} In Stock)</option>`;
+  }).join('');
+
+  return `
+    <div class="panel-top-nav">
+      <div class="dept-select-group">
+        <label for="deptDropdown">🏢 Dept:</label>
+        <select id="deptDropdown" class="dept-dropdown" onchange="if(this.value) selectTab(this.value)">
+          ${isSpecialTab ? `<option value="" selected disabled>-- ডিপার্টমেন্ট সিলেক্ট করুন --</option>` : ''}
+          ${optionsHtml}
+        </select>
+      </div>
+      <div class="nav-pills-right">
+        <button class="nav-pill-btn sup-log-btn ${activeTab === '__SUPPLIERS__' ? 'active' : ''}" onclick="selectTab('__SUPPLIERS__')">
+          🏪 Suppliers <span class="badge">${erpState.suppliers.length}</span>
+        </button>
+        <button class="nav-pill-btn pr-log-btn ${activeTab === '__PR_LOG__' ? 'active' : ''}" onclick="selectTab('__PR_LOG__')">
+          📝 PR List <span class="badge">${pendingPrCount > 0 ? pendingPrCount + ' Pend' : new Set(erpState.prLogs.map(p=>p.prNo)).size}</span>
+        </button>
+        <button class="nav-pill-btn log-btn ${activeTab === '__LOG__' ? 'active' : ''}" onclick="selectTab('__LOG__')">
+          📥 GRN Log <span class="badge">${erpState.logs.length}</span>
+        </button>
+        <button class="nav-pill-btn iss-log-btn ${activeTab === '__ISS_LOG__' ? 'active' : ''}" onclick="selectTab('__ISS_LOG__')">
+          📤 Issue Log <span class="badge">${erpState.issueLogs.length}</span>
+        </button>
+        ${(isAdmin() && archKeys.length > 0) ? `
+          <button class="nav-pill-btn ${activeTab === '__ARCHIVE__' ? 'active' : ''}" onclick="selectTab('__ARCHIVE__')">
+            🗄️ Archive
+          </button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function selectTab(tab) {
+  activeTab = tab;
+  deptSearchQuery = '';
+  if (tab !== '__LOG__') logSupplierFilter = 'ALL';
+  pageLimit = 60;
+  renderLeftPanel();
+  setMobilePane('dept');
+}
+
+function onDeptSearchInput(val) {
+  deptSearchQuery = val;
+  pageLimit = 60;
+  clearTimeout(_searchTimer);
+  _searchTimer = setTimeout(renderLeftPanel, 180);
+}
+
+function renderLeftPanel() {
+  const panel = document.getElementById('leftPanel');
+  const topNavHtml = buildPanelTopNavHtml();
+
+  if (activeTab === '__SUPPLIERS__') {
+    renderSuppliersView(panel, topNavHtml);
+    return;
+  }
+  if (activeTab === '__PR_LOG__') {
+    renderPrListView(panel, topNavHtml);
+    return;
+  }
+  if (activeTab === '__LOG__') {
+    renderLogView(panel, topNavHtml, 'RECEIVE');
+    return;
+  }
+  if (activeTab === '__ISS_LOG__') {
+    renderLogView(panel, topNavHtml, 'ISSUE');
+    return;
+  }
+  if (activeTab === '__ARCHIVE__' && isAdmin()) {
+    renderArchiveView(panel, topNavHtml);
+    return;
+  }
+
+  const deptItems = erpState.items.filter(x => x.dept === activeTab);
+  let tReq = 0, tRcv = 0, tIss = 0, tStock = 0, tPend = 0, tStockVal = 0, activeCount = 0;
+  for (const it of deptItems) {
+    tReq += Number(it.req) || 0;
+    tRcv += Number(it.rcvd) || 0;
+    tIss += Number(it.issued) || 0;
+    tStock += Number(it.stock) || 0;
+    tPend += Number(it.pending) || 0;
+    tStockVal += (Number(it.stock) || 0) * (Number(it.price) || 0);
+    if ((Number(it.req) || 0) > 0 || (Number(it.rcvd) || 0) > 0 || (Number(it.issued) || 0) > 0) activeCount++;
+  }
+
+  let filtered = deptItems;
+  if (showOnlyPending) {
+    filtered = filtered.filter(x => (Number(x.req) || 0) > 0 || (Number(x.rcvd) || 0) > 0 || (Number(x.issued) || 0) > 0);
+  }
+  if (deptSearchQuery.trim()) {
+    const q = deptSearchQuery.toLowerCase();
+    filtered = filtered.filter(x =>
+      x.name.toLowerCase().includes(q) || x.spec.toLowerCase().includes(q) || x.code.toLowerCase().includes(q)
+    );
+  }
+
+  const visibleItems = filtered.slice(0, pageLimit);
+  const hasMore = filtered.length > pageLimit;
+  const adminFlag = isAdmin();
+
+  const prCartCodes = new Set(prCart.map(c => c.code));
+  const rcvCartCodes = new Set(receiveCart.map(c => c.code));
+  const issCartCodes = new Set(issueCart.map(c => c.code));
+
+  let rowsHtml = '';
+  if (visibleItems.length === 0) {
+    rowsHtml = `<tr><td colspan="10" class="center" style="padding:24px;color:#64748b;">কোনো আইটেম পাওয়া যায়নি। <b>All</b> বাটনে চাপুন অথবা নতুন আইটেম/এক্সেল যোগ করুন।</td></tr>`;
+  } else {
+    for (const it of visibleItems) {
+      const reqNum = Number(it.req) || 0;
+      const rcvdNum = Number(it.rcvd) || 0;
+      const issNum = Number(it.issued) || 0;
+      const stockNum = Number(it.stock) || 0;
+      const pendNum = Number(it.pending) || 0;
+
+      let stBadge = `<span class="status-pill st-noreq">No Req</span>`;
+      if (reqNum > 0) {
+        if (rcvdNum >= reqNum) stBadge = `<span class="status-pill st-done">Done</span>`;
+        else if (rcvdNum > 0) stBadge = `<span class="status-pill st-partial">Partial</span>`;
+        else stBadge = `<span class="status-pill st-pending">Pending</span>`;
+      }
+      const inPr = prCartCodes.has(it.code);
+      const inRcv = rcvCartCodes.has(it.code);
+      const inIss = issCartCodes.has(it.code);
+
+      rowsHtml += `<tr>
+        <td><span class="sku-tag">${it.code}</span></td>
+        <td><b>${it.name}</b>${it.spec ? `<span class="spec-sub">${it.spec}</span>` : ''}</td>
+        <td class="center">${it.unit}</td>
+        <td class="num"><b>${reqNum.toLocaleString()}</b></td>
+        <td class="num" style="color:#15803d;font-weight:700;">${rcvdNum.toLocaleString()}</td>
+        <td class="num" style="color:#c2410c;font-weight:700;">${issNum.toLocaleString()}</td>
+        <td class="num" style="background:#eff6ff;color:#1d4ed8;font-weight:800;">${stockNum.toLocaleString()}</td>
+        <td class="num" style="color:${pendNum > 0 ? '#b91c1c' : '#64748b'};font-weight:700;">${pendNum.toLocaleString()}</td>
+        <td class="center">${stBadge}</td>
+        <td class="center" style="white-space:nowrap;">
+          <button class="btn-add-pr ${inPr ? 'in-cart' : ''}" onclick="addToCart('${it.code}', 'PR')" title="PR চাহিদা তৈরি করুন">
+            ${inPr ? '✓ PR' : '+ PR'}
+          </button>
+          <button class="btn-add-cart ${inRcv ? 'in-cart' : ''}" onclick="addToCart('${it.code}', 'RECEIVE')" title="GRN মাল রিসিভ করুন">
+            ${inRcv ? '✓ GRN' : '+ GRN'}
+          </button>
+          <button class="btn-add-issue ${inIss ? 'in-cart' : ''}" onclick="addToCart('${it.code}', 'ISSUE')" title="মাল খরচ/ইস্যু করুন">
+            ${inIss ? '✓ Iss' : '- Iss'}
+          </button>
+          ${adminFlag ? `<button class="btn btn-navy" style="padding:5px 6px;font-size:11px;margin-left:2px;" onclick="openItemEditModal('${it.code}')" title="Edit">✏️</button>` : ''}
+        </td>
+      </tr>`;
+    }
+    if (hasMore) {
+      rowsHtml += `<tr><td colspan="10" class="center" style="padding:12px;background:#f8fafc;">
+        <button class="btn btn-teal" onclick="pageLimit+=60;renderLeftPanel();">⬇ আরও দেখুন (${visibleItems.length} / ${filtered.length})</button>
+      </td></tr>`;
+    }
+  }
+
+  panel.innerHTML = `
+    <div class="panel-header">
+      ${topNavHtml}
+      <div class="panel-sub-bar">
+        <div class="dept-stats">
+          <span>Req: <strong>${tReq.toLocaleString()}</strong></span>
+          <span>আসছে (GRN): <strong style="color:#15803d;">${tRcv.toLocaleString()}</strong></span>
+          <span>খরচ (Issued): <strong style="color:#c2410c;">${tIss.toLocaleString()}</strong></span>
+          <span>আছে (Stock): <strong style="color:#1d4ed8;">${tStock.toLocaleString()}</strong></span>
+          <span>Pending: <strong style="color:#b91c1c;">${tPend.toLocaleString()}</strong></span>
+          ${adminFlag ? `<span>Stock Value: <strong>৳${Math.round(tStockVal).toLocaleString()}</strong></span>` : ''}
+        </div>
+        <div class="filter-controls">
+          <input type="text" id="deptSearchInput" class="search-input" placeholder="এই ডিপার্টমেন্টে খুঁজুন..." value="${deptSearchQuery}" oninput="onDeptSearchInput(this.value)">
+          <button class="toggle-pill ${showOnlyPending ? 'active' : ''}" onclick="showOnlyPending=true;pageLimit=60;renderLeftPanel();">Active (${activeCount})</button>
+          <button class="toggle-pill ${!showOnlyPending ? 'active' : ''}" onclick="showOnlyPending=false;pageLimit=60;renderLeftPanel();">All (${deptItems.length})</button>
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Item / Spec</th>
+            <th class="center">Unit</th>
+            <th class="num">Req</th>
+            <th class="num" style="color:#15803d;">GRN (আসছে)</th>
+            <th class="num" style="color:#c2410c;">Issued (খরচ)</th>
+            <th class="num" style="background:#dbeafe;color:#1e40af;">Stock (আছে)</th>
+            <th class="num">Pending</th>
+            <th class="center">Status</th>
+            <th class="center">Action</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+  if (deptSearchQuery) {
+    const inp = document.getElementById('deptSearchInput');
+    if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  }
+}
+
+// =========================================================
+// PR MANAGEMENT VIEW (APPROVE / REJECT / PRINT / GRN)
+// =========================================================
+function renderPrListView(panel, topNavHtml) {
+  let prRows = erpState.prLogs;
+  if (prStatusFilter !== 'ALL') {
+    prRows = prRows.filter(p => p.status === prStatusFilter);
+  }
+
+  const prGroups = {};
+  for (const r of prRows) {
+    if (!prGroups[r.prNo]) {
+      prGroups[r.prNo] = {
+        prNo: r.prNo,
+        date: r.date,
+        dept: r.dept,
+        remarks: r.remarks,
+        status: r.status,
+        requestedBy: r.requestedBy,
+        approvedBy: r.approvedBy,
+        items: [],
+        totalQty: 0,
+        totalRcvd: 0,
+        totalEst: 0
+      };
+    }
+    prGroups[r.prNo].items.push(r);
+    prGroups[r.prNo].totalQty += r.qty;
+    prGroups[r.prNo].totalRcvd += r.grnRcvdQty;
+    prGroups[r.prNo].totalEst += r.total;
+  }
+
+  const groupList = Object.values(prGroups);
+  const adminFlag = isAdmin();
+
+  let rowsHtml = '';
+  if (groupList.length === 0) {
+    rowsHtml = `<tr><td colspan="9" class="center" style="padding:28px;color:#64748b;">কোনো PR পাওয়া যায়নি। ডানপাশের <b>📝 PR (চাহিদা)</b> ট্যাবে গিয়ে নতুন PR তৈরি করুন।</td></tr>`;
+  } else {
+    for (const g of groupList) {
+      let stBadge = `<span class="status-pill st-pending">Pending Approval</span>`;
+      if (g.status === 'Approved') {
+        stBadge = g.totalRcvd >= g.totalQty
+          ? `<span class="status-pill st-done">GRN Completed</span>`
+          : `<span class="status-pill st-approved">Approved (${g.totalRcvd}/${g.totalQty} Rcvd)</span>`;
+      } else if (g.status === 'Rejected') {
+        stBadge = `<span class="status-pill" style="background:#fee2e2;color:#991b1b;">Rejected</span>`;
+      }
+
+      const itemNamesSummary = g.items.map(i => `${i.name} (${i.qty} ${i.unit})`).join(', ');
+
+      rowsHtml += `<tr>
+        <td><b style="color:#6d28d9;font-family:monospace;">${g.prNo}</b><br><small style="color:#64748b;">${g.date}</small></td>
+        <td><b>${g.dept}</b><span class="spec-sub">${g.remarks || '—'}</span></td>
+        <td style="max-width:240px;">${itemNamesSummary}</td>
+        <td class="num"><b>${g.totalQty.toLocaleString()}</b></td>
+        ${adminFlag ? `<td class="num">৳${Math.round(g.totalEst).toLocaleString()}</td>` : ''}
+        <td class="center">${stBadge}</td>
+        <td class="center" style="font-size:11px;">${g.requestedBy}</td>
+        <td class="center" style="white-space:nowrap;">
+          <button class="btn btn-navy" style="padding:4px 8px;font-size:11px;" onclick="openPrVoucher('${g.prNo}')">🖨️ Slip</button>
+          ${(adminFlag && g.status === 'Pending') ? `
+            <button class="btn btn-green" style="padding:4px 8px;font-size:11px;margin-left:3px;" onclick="approvePr('${g.prNo}')">✓ Approve</button>
+            <button class="btn btn-danger" style="margin-left:3px;" onclick="rejectPr('${g.prNo}')">✕</button>
+          ` : ''}
+          ${(g.status === 'Approved' && g.totalRcvd < g.totalQty) ? `
+            <button class="btn btn-teal" style="padding:4px 8px;font-size:11px;margin-left:3px;" onclick="startGrnFromPr('${g.prNo}')">📥 Make GRN</button>
+          ` : ''}
+        </td>
+      </tr>`;
+    }
+  }
+
+  panel.innerHTML = `
+    <div class="panel-header">
+      ${topNavHtml}
+      <div class="panel-sub-bar">
+        <div class="dept-stats">
+          <span>📝 <strong>Purchase Requisition (PR) তালিকা</strong> • মোট PR: <strong>${groupList.length}</strong></span>
+        </div>
+        <div class="filter-controls">
+          <button class="toggle-pill ${prStatusFilter==='ALL'?'active':''}" onclick="prStatusFilter='ALL';renderLeftPanel();">All</button>
+          <button class="toggle-pill ${prStatusFilter==='Pending'?'active':''}" onclick="prStatusFilter='Pending';renderLeftPanel();">Pending</button>
+          <button class="toggle-pill ${prStatusFilter==='Approved'?'active':''}" onclick="prStatusFilter='Approved';renderLeftPanel();">Approved</button>
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>PR No / Date</th>
+            <th>Department / Purpose</th>
+            <th>Items Requested</th>
+            <th class="num">Total Qty</th>
+            ${adminFlag ? `<th class="num">Est. Value</th>` : ''}
+            <th class="center">Status</th>
+            <th class="center">Req By</th>
+            <th class="center">Action</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function approvePr(prNo) {
+  if (!isAdmin()) { alert('শুধুমাত্র Admin PR Approve করতে পারবেন।'); return; }
+  if (!confirm(`${prNo} অনুমোদন (Approve) করতে চান? এতে আইটেমগুলোর চাহিদা (Req Qty) মূল শিটে যোগ হয়ে যাবে।`)) return;
+
+  const matchingRows = erpState.prLogs.filter(p => p.prNo === prNo && p.status === 'Pending');
+  for (const r of matchingRows) {
+    r.status = 'Approved';
+    r.approvedBy = currentUser.username;
+    const it = erpState.items.find(x => x.code === r.code);
+    if (it) {
+      it.req = (Number(it.req) || 0) + Number(r.qty);
+      it.pending = Math.max(0, it.req - (Number(it.rcvd) || 0));
+    }
+  }
+  populateApprovedPrDropdown();
+  renderLeftPanel();
+  showToast(`✓ ${prNo} Approved হয়েছে এবং Req Qty আপডেট হয়েছে!`);
+  queueOneDriveSave();
+}
+
+function rejectPr(prNo) {
+  if (!isAdmin()) return;
+  if (!confirm(`${prNo} বাতিল (Reject) করতে চান?`)) return;
+  for (const r of erpState.prLogs) {
+    if (r.prNo === prNo && r.status === 'Pending') {
+      r.status = 'Rejected';
+      r.approvedBy = currentUser.username;
+    }
+  }
+  renderLeftPanel();
+  showToast(`${prNo} বাতিল করা হয়েছে`);
+  queueOneDriveSave();
+}
+
+function startGrnFromPr(prNo) {
+  switchDockMode('RECEIVE');
+  const sel = document.getElementById('grnPrSelect');
+  sel.value = prNo;
+  loadPrItemsIntoGrn(prNo);
+  setMobilePane('receive');
+}
+
+function populateApprovedPrDropdown() {
+  const sel = document.getElementById('grnPrSelect');
+  if (!sel) return;
+  const approvedPrs = {};
+  for (const p of erpState.prLogs) {
+    if (p.status === 'Approved' && p.grnRcvdQty < p.qty) {
+      if (!approvedPrs[p.prNo]) approvedPrs[p.prNo] = { prNo: p.prNo, dept: p.dept, rem: 0 };
+      approvedPrs[p.prNo].rem += (p.qty - p.grnRcvdQty);
+    }
+  }
+  const opts = Object.values(approvedPrs).map(x =>
+    `<option value="${x.prNo}">${x.prNo} — ${x.dept} (বাকি: ${x.rem})</option>`
+  ).join('');
+  sel.innerHTML = `<option value="">-- Direct GRN (No PR) --</option>` + opts;
+}
+
+function loadPrItemsIntoGrn(prNo) {
+  if (!prNo) {
+    receiveCart = [];
+    renderDock();
+    return;
+  }
+  const prItems = erpState.prLogs.filter(p => p.prNo === prNo && p.status === 'Approved' && p.grnRcvdQty < p.qty);
+  receiveCart = prItems.map(p => {
+    const it = erpState.items.find(x => x.code === p.code);
+    const remQty = Math.max(0, p.qty - p.grnRcvdQty);
+    return {
+      code: p.code,
+      dept: p.dept,
+      name: p.name,
+      spec: p.spec,
+      unit: p.unit,
+      pending: remQty,
+      qty: remQty,
+      price: (it && it.price > 0) ? it.price : p.price,
+      linkedPrNo: prNo
+    };
+  });
+  renderDock();
+  showToast(`✓ ${prNo}-এর ${receiveCart.length}টি আইটেম GRN বক্সে লোড হয়েছে`);
+}
+
+function openPrVoucher(prNo) {
+  const rows = erpState.prLogs.filter(p => p.prNo === prNo);
+  if (!rows.length) return;
+  const first = rows[0];
+  let totalEst = 0;
+  const trs = rows.map((r, i) => {
+    totalEst += r.total;
+    return `<tr>
+      <td class="center">${i + 1}</td>
+      <td>${r.code}</td>
+      <td><b>${r.name}</b> ${r.spec ? `<br><small>${r.spec}</small>` : ''}</td>
+      <td class="center">${r.unit}</td>
+      <td class="num"><b>${r.qty}</b></td>
+      <td class="num">৳${r.price.toLocaleString()}</td>
+      <td class="num">৳${Math.round(r.total).toLocaleString()}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('voucherPrintArea').innerHTML = `
+    <div class="voucher-box">
+      <div class="voucher-header">
+        <h2>IFL FACTORY LTD</h2>
+        <p>140, Dhour, Turag, Dhaka, Bangladesh</p>
+        <div class="voucher-badge">PURCHASE REQUISITION (PR)</div>
+      </div>
+      <div class="voucher-meta">
+        <div><b>PR No:</b> ${first.prNo}</div>
+        <div><b>PR Date:</b> ${first.date}</div>
+        <div><b>Department:</b> ${first.dept}</div>
+        <div><b>Status:</b> ${first.status}</div>
+        <div><b>Requested By:</b> ${first.requestedBy}</div>
+        <div><b>Purpose / Note:</b> ${first.remarks || 'Regular Store Purchase'}</div>
+      </div>
+      <table class="voucher-table">
+        <thead>
+          <tr>
+            <th class="center">SL</th><th>Item Code</th><th>Item Description</th><th class="center">Unit</th>
+            <th class="num">Req Qty</th><th class="num">Est. Rate</th><th class="num">Est. Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${trs}
+          <tr>
+            <td colspan="6" class="num"><b>Total Estimated Value:</b></td>
+            <td class="num"><b>৳${Math.round(totalEst).toLocaleString()}</b></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="voucher-signs">
+        <div><div class="sign-line">Prepared By (${first.requestedBy})</div></div>
+        <div><div class="sign-line">Store / Purchase Officer</div></div>
+        <div><div class="sign-line">Approved By ${first.approvedBy ? '(' + first.approvedBy + ')' : ''}</div></div>
+      </div>
+    </div>
+  `;
+  document.getElementById('voucherModal').style.display = 'flex';
+}
+
+function openGrnVoucher(grnNo) {
+  const rows = erpState.logs.filter(l => (l.grnNo || l.logId) === grnNo);
+  if (!rows.length) return;
+  const first = rows[0];
+  let totalAmt = 0;
+  const trs = rows.map((r, i) => {
+    totalAmt += r.total;
+    return `<tr>
+      <td class="center">${i + 1}</td>
+      <td>${r.code}</td>
+      <td><b>${r.name}</b> ${r.spec ? `<br><small>${r.spec}</small>` : ''}</td>
+      <td class="center">${r.unit}</td>
+      <td class="num"><b>${r.qty}</b></td>
+      <td class="num">৳${r.price.toLocaleString()}</td>
+      <td class="num">৳${Math.round(r.total).toLocaleString()}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('voucherPrintArea').innerHTML = `
+    <div class="voucher-box">
+      <div class="voucher-header">
+        <h2>IFL FACTORY LTD</h2>
+        <p>140, Dhour, Turag, Dhaka, Bangladesh</p>
+        <div class="voucher-badge" style="background:#0d5c63;">GOODS RECEIVED NOTE (GRN)</div>
+      </div>
+      <div class="voucher-meta">
+        <div><b>GRN No:</b> ${first.grnNo || first.logId}</div>
+        <div><b>GRN Date:</b> ${first.date}</div>
+        <div><b>Supplier Name:</b> ${first.supplier || 'Cash / Local Purchase'}</div>
+        <div><b>Challan / Bill No:</b> ${first.challan || '—'}</div>
+        <div><b>Against PR No:</b> ${first.prNo || 'Direct Purchase'}</div>
+        <div><b>Received By:</b> ${first.postedBy}</div>
+      </div>
+      <table class="voucher-table">
+        <thead>
+          <tr>
+            <th class="center">SL</th><th>Item Code</th><th>Item Description</th><th class="center">Unit</th>
+            <th class="num">Rcvd Qty</th><th class="num">Unit Rate</th><th class="num">Total Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${trs}
+          <tr>
+            <td colspan="6" class="num"><b>Total Received Value:</b></td>
+            <td class="num"><b>৳${Math.round(totalAmt).toLocaleString()}</b></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="voucher-signs">
+        <div><div class="sign-line">Received By (${first.postedBy})</div></div>
+        <div><div class="sign-line">Quality / Dept Check</div></div>
+        <div><div class="sign-line">Authorized Signature</div></div>
+      </div>
+    </div>
+  `;
+  document.getElementById('voucherModal').style.display = 'flex';
+}
+
+function renderLogView(panel, topNavHtml, logType) {
+  let logs = logType === 'ISSUE' ? erpState.issueLogs : erpState.logs;
+  if (logDateFilter) logs = logs.filter(l => l.date === logDateFilter);
+  if (logDeptFilter !== 'ALL') logs = logs.filter(l => l.dept === logDeptFilter);
+  if (logType === 'RECEIVE' && logSupplierFilter !== 'ALL') {
+    logs = logs.filter(l => l.supplier === logSupplierFilter);
+  }
+
+  let tQty = 0, tVal = 0;
+  for (const l of logs) { tQty += l.qty; tVal += l.total; }
+  const visibleLogs = logs.slice(0, 100);
+  const adminFlag = isAdmin();
+  const isIss = logType === 'ISSUE';
+
+  let rowsHtml = '';
+  if (visibleLogs.length === 0) {
+    rowsHtml = `<tr><td colspan="10" class="center" style="padding:28px;color:#64748b;">কোনো রেকর্ড পাওয়া যায়নি।</td></tr>`;
+  } else {
+    for (const l of visibleLogs) {
+      const grnRef = l.grnNo || l.logId;
+      rowsHtml += `<tr>
+        <td class="center"><b>${l.date}</b>${!isIss ? `<br><small style="color:#0d5c63;font-family:monospace;">${grnRef}</small>` : ''}</td>
+        <td>${l.dept}${(!isIss && (l.supplier || l.challan || l.prNo)) ? `<span class="spec-sub">${l.supplier ? '🏪 ' + l.supplier : ''} ${l.challan ? '• ' + l.challan : ''} ${l.prNo ? '(' + l.prNo + ')' : ''}</span>` : ''}</td>
+        <td><span class="sku-tag">${l.code}</span></td>
+        <td><b>${l.name}</b></td>
+        <td class="center">${l.unit}</td>
+        <td class="num" style="color:${isIss ? '#c2410c' : '#15803d'};font-weight:700;">${isIss ? '-' : '+'}${l.qty.toLocaleString()}</td>
+        ${isIss ? `<td><b>${l.issuedTo || '—'}</b></td>` : ''}
+        ${adminFlag ? `<td class="num">৳${Math.round(l.total).toLocaleString()}</td>` : ''}
+        <td class="center" style="font-size:11px;color:#475569;">${l.postedBy || '—'}</td>
+        <td class="center" style="white-space:nowrap;">
+          ${!isIss ? `<button class="btn btn-navy" style="padding:4px 7px;font-size:11px;margin-right:3px;" onclick="openGrnVoucher('${grnRef}')" title="Print GRN">🖨️</button>` : ''}
+          ${adminFlag ? `
+            <button class="btn btn-teal" style="padding:4px 7px;font-size:11px;margin-right:3px;" onclick="openEditLogModal('${l.logId}', '${logType}')">Edit</button>
+            <button class="btn btn-danger" onclick="deleteLog('${l.logId}', '${logType}')">Del</button>
+          ` : ''}
+        </td>
+      </tr>`;
+    }
+  }
+
+  panel.innerHTML = `
+    <div class="panel-header">
+      ${topNavHtml}
+      <div class="panel-sub-bar">
+        <div class="dept-stats">
+          <span>${isIss ? '📤 <strong>Issue Log (মাল খরচ)</strong>' : '📥 <strong>GRN / Receive Log (মাল জমা)</strong>'} • এন্ট্রি: <strong>${logs.length}</strong></span>
+          <span>মোট কোয়ান্টিটি: <strong style="color:${isIss ? '#c2410c' : '#15803d'};">${tQty.toLocaleString()}</strong></span>
+          ${adminFlag ? `<span>মোট মূল্য: <strong>৳${Math.round(tVal).toLocaleString()}</strong></span>` : ''}
+        </div>
+        <div class="filter-controls">
+          <input type="date" class="date-input" value="${logDateFilter}" onchange="logDateFilter=this.value;renderLeftPanel();">
+          ${logDateFilter ? `<button class="toggle-pill" onclick="logDateFilter='';renderLeftPanel();">Clear</button>` : ''}
+          ${!isIss ? `
+            <select class="toggle-pill" onchange="logSupplierFilter=this.value;renderLeftPanel();">
+              <option value="ALL">All Suppliers</option>
+              ${erpState.suppliers.map(s => `<option value="${s.name}" ${logSupplierFilter===s.name?'selected':''}>${s.name}</option>`).join('')}
+            </select>` : ''}
+          <select class="toggle-pill" onchange="logDeptFilter=this.value;renderLeftPanel();">
+            <option value="ALL">All Departments</option>
+            ${erpState.departments.map(d => `<option value="${d}" ${logDeptFilter===d?'selected':''}>${d}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="center">Date / GRN</th>
+            <th>Department / Supplier</th>
+            <th>Code</th>
+            <th>Item Name</th>
+            <th class="center">Unit</th>
+            <th class="num">${isIss ? 'Issued Qty' : 'Rcvd Qty'}</th>
+            ${isIss ? `<th>Issued To</th>` : ''}
+            ${adminFlag ? `<th class="num">Total (৳)</th>` : ''}
+            <th class="center">Posted By</th>
+            <th class="center">Action</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderArchiveView(panel, topNavHtml) {
+  const archKeys = Object.keys(erpState.archives || {});
+  const firstArch = archKeys[0];
+  panel.innerHTML = `
+    <div class="panel-header">
+      ${topNavHtml}
+      <div class="panel-sub-bar">
+        <div class="dept-stats"><span>🗄️ <strong>পুরনো মাসের আর্কাইভ রিপোর্ট</strong></span></div>
+        <div class="filter-controls">
+          <select id="archSelect" class="toggle-pill" onchange="renderSelectedArchive(this.value)">
+            ${archKeys.map(a => `<option value="${a}">${a}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap" id="archTableBody"></div>
+  `;
+  if (firstArch) renderSelectedArchive(firstArch);
+}
+
+function renderSelectedArchive(archName) {
+  const box = document.getElementById('archTableBody');
+  const rows = (erpState.archives && erpState.archives[archName]) || [];
+  const activeRows = rows.filter(r => Number(r.Req_Qty) > 0 || Number(r.Total_Rcvd) > 0 || Number(r.Total_Issued) > 0);
+  if (!activeRows.length) { box.innerHTML = '<div style="padding:20px;text-align:center;">কোনো ডেটা নেই</div>'; return; }
+  box.innerHTML = `<table>
+    <thead>
+      <tr>
+        <th>Department</th><th>Code</th><th>Item</th><th>Unit</th>
+        <th class="num">Req</th><th class="num">Rcvd</th><th class="num">Issued</th><th class="num">Stock</th><th class="num">Pending</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${activeRows.map(r => `<tr>
+        <td>${r.Department}</td><td><span class="sku-tag">${r.Item_Code}</span></td><td><b>${r.Item_Name}</b></td><td class="center">${r.Unit}</td>
+        <td class="num">${r.Req_Qty || 0}</td><td class="num">${r.Total_Rcvd || 0}</td><td class="num">${r.Total_Issued || 0}</td><td class="num">${r.Stock_Balance || 0}</td><td class="num">${r.Pending_Qty || 0}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+// =========================================================
+// TRIPLE DOCK: PR (চাহিদা) | GRN RECEIVE (জমা) | ISSUE (খরচ)
+// =========================================================
+function switchDockMode(mode) {
+  dockMode = mode;
+  const rp = document.getElementById('rightPanel');
+  const pBtn = document.getElementById('modePrBtn');
+  const rBtn = document.getElementById('modeRcvBtn');
+  const iBtn = document.getElementById('modeIssBtn');
+  const title = document.getElementById('dockTitle');
+  const dLbl = document.getElementById('dockDateLabel');
+  const prRow = document.getElementById('prRemarksRow');
+  const grnPrRow = document.getElementById('grnPrSelectRow');
+  const grnSupRow = document.getElementById('grnSupplierRow');
+  const grnChRow = document.getElementById('grnChallanRow');
+  const issRow = document.getElementById('issueToRow');
+  const saveBtn = document.getElementById('btnConfirmRcv');
+
+  rp.className = 'right-panel';
+  pBtn.className = 'dock-mode-btn';
+  rBtn.className = 'dock-mode-btn';
+  iBtn.className = 'dock-mode-btn';
+  prRow.style.display = 'none';
+  grnPrRow.style.display = 'none';
+  grnSupRow.style.display = 'none';
+  grnChRow.style.display = 'none';
+  issRow.style.display = 'none';
+
+  if (mode === 'PR') {
+    rp.classList.add('pr-mode');
+    pBtn.classList.add('active-pr');
+    title.textContent = 'Create Purchase Requisition (PR)';
+    dLbl.textContent = 'PR Date:';
+    prRow.style.display = 'flex';
+    saveBtn.textContent = '✓ Submit PR (চাহিদা জমা দিন)';
+  } else if (mode === 'ISSUE') {
+    rp.classList.add('issue-mode');
+    iBtn.classList.add('active-iss');
+    title.textContent = 'IFL Store Issue (মাল খরচ / ইস্যু)';
+    dLbl.textContent = 'Issue Date:';
+    issRow.style.display = 'flex';
+    saveBtn.textContent = '✓ Save Issue (খরচ সেভ করুন)';
+  } else {
+    rBtn.classList.add('active-rcv');
+    title.textContent = 'IFL GRN / Receive (মাল রিসিভ)';
+    dLbl.textContent = 'GRN Date:';
+    grnPrRow.style.display = 'flex';
+    grnSupRow.style.display = 'flex';
+    grnChRow.style.display = 'flex';
+    populateApprovedPrDropdown();
+    populateSuppliersDropdown();
+    saveBtn.textContent = '✓ Save GRN Receive (ডাটাবেসে সেভ করুন)';
+  }
+  renderDock();
+}
+
+function handleDockSearch(val) {
+  const box = document.getElementById('dockSearchResults');
+  const q = val.trim().toLowerCase();
+  if (!q) { box.style.display = 'none'; return; }
+
+  const matches = [];
+  for (let i = 0; i < erpState.items.length; i++) {
+    const it = erpState.items[i];
+    if (it.name.toLowerCase().includes(q) || it.spec.toLowerCase().includes(q) || it.code.toLowerCase().includes(q)) {
+      matches.push(it);
+      if (matches.length >= 15) break;
+    }
+  }
+
+  if (matches.length === 0) {
+    box.innerHTML = `<div class="quick-item" style="color:#64748b;">কোনো আইটেম পাওয়া যায়নি</div>`;
+  } else {
+    box.innerHTML = matches.map(it => {
+      let badgeTxt = `<span style="font-size:11px;font-weight:700;color:#b91c1c;">বাকি: ${it.pending} ${it.unit}</span>`;
+      if (dockMode === 'ISSUE') badgeTxt = `<span style="font-size:11px;font-weight:700;color:#1d4ed8;">আছে: ${it.stock} ${it.unit}</span>`;
+      if (dockMode === 'PR') badgeTxt = `<span style="font-size:11px;font-weight:700;color:#6d28d9;">Stock: ${it.stock} ${it.unit}</span>`;
+      return `
+        <div class="quick-item" onclick="addToCart('${it.code}', dockMode);document.getElementById('dockSearch').value='';document.getElementById('dockSearchResults').style.display='none';">
+          <div>
+            <b>${it.name}</b>
+            <small>${it.dept} ${it.spec ? '• ' + it.spec : ''}</small>
+          </div>
+          ${badgeTxt}
+        </div>
+      `;
+    }).join('');
+  }
+  box.style.display = 'block';
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.quick-search-wrap')) {
+    const resBox = document.getElementById('dockSearchResults');
+    if (resBox) resBox.style.display = 'none';
+  }
+});
+
+function addToCart(code, targetMode) {
+  const mode = targetMode || dockMode;
+  if (mode !== dockMode) {
+    switchDockMode(mode);
+  }
+  const it = erpState.items.find(x => x.code === code);
+  if (!it) return;
+
+  if (mode === 'PR') {
+    if (prCart.some(c => c.code === code)) {
+      showToast('আইটেমটি ইতিমধ্যে PR বক্সে আছে');
+      setMobilePane('receive');
+      return;
+    }
+    prCart.push({
+      code: it.code,
+      dept: it.dept,
+      name: it.name,
+      spec: it.spec,
+      unit: it.unit,
+      stock: it.stock,
+      qty: 1,
+      price: it.price || 0
+    });
+  } else if (mode === 'ISSUE') {
+    if (it.stock <= 0) {
+      showToast(`⚠️ "${it.name}" স্টকে নেই (Stock: 0)! আগে GRN রিসিভ করুন।`);
+      return;
+    }
+    if (issueCart.some(c => c.code === code)) {
+      showToast('আইটেমটি ইতিমধ্যে ইস্যু বক্সে আছে');
+      setMobilePane('receive');
+      return;
+    }
+    issueCart.push({
+      code: it.code,
+      dept: it.dept,
+      name: it.name,
+      spec: it.spec,
+      unit: it.unit,
+      stock: it.stock,
+      qty: 1,
+      price: it.price || 0
+    });
+  } else {
+    if (receiveCart.some(c => c.code === code)) {
+      showToast('আইটেমটি ইতিমধ্যে GRN বক্সে আছে');
+      setMobilePane('receive');
+      return;
+    }
+    receiveCart.push({
+      code: it.code,
+      dept: it.dept,
+      name: it.name,
+      spec: it.spec,
+      unit: it.unit,
+      pending: it.pending,
+      qty: it.pending > 0 ? it.pending : 1,
+      price: it.price || 0,
+      linkedPrNo: document.getElementById('grnPrSelect').value || ''
+    });
+  }
+  renderDock();
+  renderLeftPanel();
+  setMobilePane('receive');
+}
+
+function removeFromCart(code) {
+  if (dockMode === 'PR') prCart = prCart.filter(c => c.code !== code);
+  else if (dockMode === 'ISSUE') issueCart = issueCart.filter(c => c.code !== code);
+  else receiveCart = receiveCart.filter(c => c.code !== code);
+  renderDock();
+  renderLeftPanel();
+}
+
+function updateCart(code, field, val) {
+  if (field === 'price' && !isAdmin() && dockMode !== 'PR') return;
+  const list = dockMode === 'PR' ? prCart : (dockMode === 'ISSUE' ? issueCart : receiveCart);
+  const c = list.find(x => x.code === code);
+  if (!c) return;
+  let num = Math.max(0, Number(val) || 0);
+  if (dockMode === 'ISSUE' && field === 'qty' && num > c.stock) {
+    showToast(`⚠️ স্টকে সর্বোচ্চ ${c.stock} ${c.unit} আছে!`);
+    num = c.stock;
+  }
+  c[field] = num;
+  updateCartTotals();
+}
+
+function renderDock() {
+  const listEl = document.getElementById('cartList');
+  const activeCart = dockMode === 'PR' ? prCart : (dockMode === 'ISSUE' ? issueCart : receiveCart);
+  document.getElementById('cartCountBadge').textContent = `${activeCart.length} Items`;
+  const btn = document.getElementById('btnConfirmRcv');
+  const adminFlag = isAdmin();
+
+  if (activeCart.length === 0) {
+    let emptyMsg = 'ওপরের সার্চ বক্সে মালের নাম লিখে সিলেক্ট করুন অথবা ডিপার্টমেন্ট তালিকা থেকে <b>+ GRN</b> চাপুন।';
+    if (dockMode === 'PR') emptyMsg = 'নতুন Purchase Requisition (PR) তৈরি করতে ওপরের সার্চ বক্সে মালের নাম লিখুন অথবা তালিকা থেকে <b>+ PR</b> চাপুন।';
+    if (dockMode === 'ISSUE') emptyMsg = 'স্টোর থেকে মাল খরচ/ইস্যু করতে ওপরের সার্চ বক্সে মালের নাম লিখুন অথবা <b>- Iss</b> চাপুন।';
+    listEl.innerHTML = `<div class="cart-empty">${emptyMsg}</div>`;
+    btn.disabled = true;
+    updateCartTotals();
+    return;
+  }
+
+  btn.disabled = false;
+  listEl.innerHTML = activeCart.map(c => {
+    if (dockMode === 'PR') {
+      return `
+        <div class="cart-card">
+          <div class="cart-card-top">
+            <div>
+              <div class="cart-card-title">${c.name}</div>
+              <div class="cart-card-meta">${c.dept} • বর্তমানে স্টকে আছে: ${c.stock} ${c.unit}</div>
+            </div>
+            <button class="btn btn-danger" onclick="removeFromCart('${c.code}')">✕</button>
+          </div>
+          <div class="cart-card-controls" style="grid-template-columns:1fr 1fr;">
+            <div>
+              <label>PR Req Qty (${c.unit})</label>
+              <input type="number" class="cart-num-input" value="${c.qty}" min="0.01" step="any" oninput="updateCart('${c.code}','qty',this.value)">
+            </div>
+            <div>
+              <label>Est. Rate (৳)</label>
+              <input type="number" class="cart-num-input" style="background:#fff;" value="${c.price}" min="0" step="any" oninput="updateCart('${c.code}','price',this.value)">
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const refQty = dockMode === 'ISSUE' ? c.stock : c.pending;
+    const refLabel = dockMode === 'ISSUE' ? `Stock আছে: ${c.stock} ${c.unit}` : `Pending: ${c.pending} ${c.unit}`;
+    const qtyLabel = dockMode === 'ISSUE' ? `Issue Qty (${c.unit})` : `GRN Rcvd Qty (${c.unit})`;
+    return `
+      <div class="cart-card">
+        <div class="cart-card-top">
+          <div>
+            <div class="cart-card-title">${c.name}</div>
+            <div class="cart-card-meta">${c.dept} • ${refLabel}</div>
+          </div>
+          <button class="btn btn-danger" onclick="removeFromCart('${c.code}')">✕</button>
+        </div>
+        <div class="cart-card-controls">
+          <div>
+            <label>${qtyLabel}</label>
+            <input type="number" class="cart-num-input" value="${c.qty}" min="0.01" ${dockMode === 'ISSUE' ? `max="${c.stock}"` : ''} step="any" oninput="updateCart('${c.code}','qty',this.value)">
+          </div>
+          <div>
+            <label>Rate (৳) ${adminFlag ? '' : '🔒'}</label>
+            <input type="number" class="cart-num-input" style="background:#fff;" value="${c.price}" min="0" step="any" ${adminFlag ? '' : 'disabled'} oninput="updateCart('${c.code}','price',this.value)">
+          </div>
+          <button class="btn-fill-rem" onclick="updateCart('${c.code}','qty',${refQty});renderDock();">All (${refQty})</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  updateCartTotals();
+}
+
+function updateCartTotals() {
+  const activeCart = dockMode === 'PR' ? prCart : (dockMode === 'ISSUE' ? issueCart : receiveCart);
+  let q = 0, v = 0;
+  for (const c of activeCart) {
+    q += Number(c.qty) || 0;
+    v += (Number(c.qty) || 0) * (Number(c.price) || 0);
+  }
+  document.getElementById('cartTotalQty').textContent = q.toLocaleString();
+  document.getElementById('cartTotalVal').textContent = (isAdmin() || dockMode === 'PR') ? Math.round(v).toLocaleString() : '—';
+}
+
+function confirmDockAction() {
+  const actionDate = document.getElementById('rcvDate').value || getTodayISO();
+  const nowTs = Date.now();
+
+  // 1. SUBMIT PR
+  if (dockMode === 'PR') {
+    const valid = prCart.filter(c => Number(c.qty) > 0);
+    if (valid.length === 0) { showToast('PR পরিমাণ বসান'); return; }
+    const remarks = document.getElementById('prRemarksInput').value.trim();
+
+    const uniquePrNos = new Set(erpState.prLogs.map(p => p.prNo));
+    const prNo = `PR-${new Date().getFullYear()}-${String(uniquePrNos.size + 1).padStart(3, '0')}`;
+    const autoApprove = isAdmin();
+
+    const newPrRows = [];
+    valid.forEach((c, idx) => {
+      const qty = Number(c.qty) || 0;
+      const price = Number(c.price) || 0;
+      if (autoApprove) {
+        const it = erpState.items.find(x => x.code === c.code);
+        if (it) {
+          it.req = (Number(it.req) || 0) + qty;
+          it.pending = Math.max(0, it.req - (Number(it.rcvd) || 0));
+          if (price > 0) it.price = price;
+        }
+      }
+      newPrRows.push({
+        prId: `PRR-${nowTs}-${idx + 1}`,
+        prNo: prNo,
+        date: actionDate,
+        dept: c.dept,
+        code: c.code,
+        name: c.name,
+        spec: c.spec || '',
+        unit: c.unit || 'PCS',
+        qty: qty,
+        grnRcvdQty: 0,
+        price: price,
+        total: qty * price,
+        remarks: remarks,
+        status: autoApprove ? 'Approved' : 'Pending',
+        requestedBy: currentUser.username,
+        approvedBy: autoApprove ? currentUser.username : '',
+        cycle: erpState.activeCycle
+      });
+    });
+
+    erpState.prLogs = [...newPrRows.reverse(), ...erpState.prLogs];
+    prCart = [];
+    document.getElementById('prRemarksInput').value = '';
+    populateApprovedPrDropdown();
+    activeTab = '__PR_LOG__';
+    renderLeftPanel();
+    renderDock();
+    showToast(autoApprove ? `✓ ${prNo} তৈরি ও Approved হয়েছে!` : `✓ ${prNo} তৈরি হয়েছে (Admin Approval-এর জন্য অপেক্ষমাণ)`);
+    queueOneDriveSave();
+    openPrVoucher(prNo);
+    return;
+  }
+
+  // 2. SUBMIT ISSUE
+  if (dockMode === 'ISSUE') {
+    const valid = issueCart.filter(c => Number(c.qty) > 0);
+    if (valid.length === 0) { showToast('ইস্যু পরিমাণ বসান'); return; }
+    const issuedTo = document.getElementById('issueToInput').value.trim() || 'Production / Floor';
+
+    for (const c of valid) {
+      const it = erpState.items.find(x => x.code === c.code);
+      if (it && Number(c.qty) > Number(it.stock)) {
+        alert(`⚠️ "${it.name}" স্টকে মাত্র ${it.stock} ${it.unit} আছে! এর বেশি ইস্যু করা যাবে না।`);
+        return;
+      }
+    }
+
+    const newIssLogs = [];
+    valid.forEach((c, idx) => {
+      const qty = Number(c.qty) || 0;
+      const price = Number(c.price) || 0;
+      const it = erpState.items.find(x => x.code === c.code);
+      if (it) {
+        it.issued = (Number(it.issued) || 0) + qty;
+        it.stock = Math.max(0, (Number(it.rcvd) || 0) - it.issued);
+      }
+      newIssLogs.push({
+        logId: `ISS-${nowTs}-${idx + 1}`,
+        date: actionDate,
+        dept: c.dept,
+        code: c.code,
+        name: c.name,
+        spec: c.spec || '',
+        unit: c.unit || 'PCS',
+        qty: qty,
+        price: price,
+        total: qty * price,
+        issuedTo: issuedTo,
+        cycle: erpState.activeCycle,
+        postedBy: currentUser.username
+      });
+    });
+
+    erpState.issueLogs = [...newIssLogs.reverse(), ...erpState.issueLogs];
+    issueCart = [];
+    document.getElementById('issueToInput').value = '';
+    renderLeftPanel();
+    renderDock();
+    showToast(`✓ ${newIssLogs.length}টি আইটেম খরচ (Issue) সেভ হয়েছে!`);
+    queueOneDriveSave();
+    return;
+  }
+
+  // 3. SUBMIT GRN / RECEIVE
+  const valid = receiveCart.filter(c => Number(c.qty) > 0);
+  if (valid.length === 0) { showToast('রিসিভ পরিমাণ বসান'); return; }
+
+  const linkedPrNo = document.getElementById('grnPrSelect').value || '';
+  const supplierName = document.getElementById('grnSupplierSelect').value || '';
+  const challan = document.getElementById('grnChallanInput').value.trim();
+  const uniqueGrnNos = new Set(erpState.logs.map(l => l.grnNo || l.logId));
+  const grnNo = `GRN-${new Date().getFullYear()}-${String(uniqueGrnNos.size + 1).padStart(4, '0')}`;
+
+  const newLogs = [];
+  valid.forEach((c, idx) => {
+    const qty = Number(c.qty) || 0;
+    const price = Number(c.price) || 0;
+    const it = erpState.items.find(x => x.code === c.code);
+    if (it) {
+      it.rcvd = (Number(it.rcvd) || 0) + qty;
+      it.stock = Math.max(0, it.rcvd - (Number(it.issued) || 0));
+      it.pending = Math.max(0, (Number(it.req) || 0) - it.rcvd);
+      if (isAdmin() && price > 0) it.price = price;
+      if (!it.lastDate || actionDate > it.lastDate) it.lastDate = actionDate;
+    }
+
+    const prRef = c.linkedPrNo || linkedPrNo;
+    if (prRef) {
+      const prRow = erpState.prLogs.find(p => p.prNo === prRef && p.code === c.code && p.status === 'Approved');
+      if (prRow) {
+        prRow.grnRcvdQty = (Number(prRow.grnRcvdQty) || 0) + qty;
+      }
+    }
+
+    newLogs.push({
+      logId: `${grnNo}-${idx + 1}`,
+      grnNo: grnNo,
+      prNo: prRef,
+      supplier: supplierName,
+      challan: challan,
+      date: actionDate,
+      dept: c.dept,
+      code: c.code,
+      name: c.name,
+      spec: c.spec || '',
+      unit: c.unit || 'PCS',
+      qty: qty,
+      price: price,
+      total: qty * price,
+      cycle: erpState.activeCycle,
+      postedBy: currentUser.username
+    });
+  });
+
+  erpState.logs = [...newLogs.reverse(), ...erpState.logs];
+  receiveCart = [];
+  document.getElementById('grnPrSelect').value = '';
+  document.getElementById('grnChallanInput').value = '';
+  populateApprovedPrDropdown();
+  renderLeftPanel();
+  renderDock();
+  showToast(`✓ ${grnNo} সেভ হয়েছে এবং স্টকে যোগ হয়েছে!`);
+  queueOneDriveSave();
+  openGrnVoucher(grnNo);
+}
+
+function deleteLog(logId, logType) {
+  if (!isAdmin()) { alert('অনুমতি নেই! শুধুমাত্র Admin ডিলিট করতে পারবেন।'); return; }
+  if (!confirm('এই এন্ট্রিটি ডিলিট করতে চান?')) return;
+
+  if (logType === 'ISSUE') {
+    const target = erpState.issueLogs.find(l => l.logId === logId);
+    if (target) {
+      const it = erpState.items.find(x => x.code === target.code);
+      if (it) {
+        it.issued = Math.max(0, (Number(it.issued) || 0) - Number(target.qty));
+        it.stock = Math.max(0, (Number(it.rcvd) || 0) - it.issued);
+      }
+      erpState.issueLogs = erpState.issueLogs.filter(l => l.logId !== logId);
+      renderLeftPanel();
+      showToast('ইস্যু এন্ট্রি ডিলিট করা হয়েছে');
+      queueOneDriveSave();
+    }
+  } else {
+    const target = erpState.logs.find(l => l.logId === logId);
+    if (target) {
+      const it = erpState.items.find(x => x.code === target.code);
+      if (it) {
+        it.rcvd = Math.max(0, (Number(it.rcvd) || 0) - Number(target.qty));
+        it.stock = Math.max(0, it.rcvd - (Number(it.issued) || 0));
+        it.pending = Math.max(0, (Number(it.req) || 0) - it.rcvd);
+        const remLogs = erpState.logs.filter(l => l.logId !== logId && l.code === target.code);
+        it.lastDate = (it.rcvd > 0 && remLogs.length) ? remLogs.map(l => l.date).sort().pop() : '';
+      }
+      if (target.prNo) {
+        const prRow = erpState.prLogs.find(p => p.prNo === target.prNo && p.code === target.code);
+        if (prRow) prRow.grnRcvdQty = Math.max(0, (Number(prRow.grnRcvdQty) || 0) - Number(target.qty));
+      }
+      erpState.logs = erpState.logs.filter(l => l.logId !== logId);
+      populateApprovedPrDropdown();
+      renderLeftPanel();
+      showToast('GRN এন্ট্রি ডিলিট করা হয়েছে');
+      queueOneDriveSave();
+    }
+  }
+}
+
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+function toggleImpCarryBox() {
+  const mode = document.querySelector('input[name="impMode"]:checked').value;
+  document.getElementById('impCarryWrap').style.display = mode === 'REQ' ? 'flex' : 'none';
+}
+
+function openImportModal() {
+  if (!isAdmin()) return;
+  document.getElementById('impDept').innerHTML = erpState.departments.map(d => `<option value="${d}" ${d===activeTab?'selected':''}>${d}</option>`).join('');
+  document.getElementById('impFile').value = '';
+  document.querySelector('input[name="impMode"][value="STOCK"]').checked = true;
+  toggleImpCarryBox();
+  document.getElementById('importModal').style.display = 'flex';
+}
+
+function openExportModal() {
+  if (!isAdmin()) return;
+  const sel = document.getElementById('expScope');
+  sel.innerHTML = `<option value="ALL">📊 All Departments + Suppliers, PR, GRN & Issue Logs (পূর্ণাঙ্গ মাস্টার এক্সেল)</option>` +
+    erpState.departments.map(d => `<option value="${d}" ${d===activeTab?'selected':''}>📁 শুধুমাত্র ${d} Department</option>`).join('');
+  document.getElementById('exportModal').style.display = 'flex';
+}
+
+function downloadERPExcel() {
+  if (!isAdmin()) return;
+  const scope = document.getElementById('expScope').value;
+  const today = getTodayISO();
+  if (scope === 'ALL') {
+    const blob = buildExcelBlobFromState();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `IFL_ERP_${erpState.activeCycle}_${today}.xlsx`;
+    a.click();
+    URL.revokeObjectURL(url);
+  } else {
+    const wb = XLSX.utils.book_new();
+    const rows = erpState.items.filter(it => it.dept === scope).map(it => ({
+      'Item Code': it.code, 'Item Name': it.name, 'Spec / Model': it.spec, 'Unit': it.unit,
+      'Unit Price (BDT)': it.price, 'Req. Qty': it.req, 'Total Rcvd': it.rcvd,
+      'Total Issued': it.issued, 'Stock Balance': it.stock,
+      'Pending Balance': it.pending, 'Last Rcvd Date': it.lastDate || '',
+      'Status': it.req === 0 ? 'No Req' : (it.rcvd >= it.req ? 'Done' : (it.rcvd > 0 ? 'Partial' : 'Pending'))
+    }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), scope.substring(0, 31));
+    XLSX.writeFile(wb, `IFL_${scope.replace(/\s+/g, '_')}_${erpState.activeCycle}_${today}.xlsx`);
+  }
+  closeModal('exportModal');
+  showToast('✓ এক্সেল ফাইল ডাউনলোড হয়েছে!');
+}
+
+function openItemEditModal(code) {
+  if (!isAdmin()) { alert('অনুমতি নেই! শুধুমাত্র Admin কারেকশন করতে পারবেন।'); return; }
+  const it = erpState.items.find(x => x.code === code);
+  if (!it) return;
+  document.getElementById('ieCode').value = it.code;
+  document.getElementById('ieDept').value = it.dept;
+  document.getElementById('ieTitle').textContent = `${it.name} (${it.dept})`;
+  document.getElementById('ieReq').value = it.req;
+  document.getElementById('ieRcvd').value = it.rcvd;
+  document.getElementById('ieIssued').value = it.issued;
+  document.getElementById('iePrice').value = it.price;
+  document.getElementById('itemEditModal').style.display = 'flex';
+}
+
+function saveItemDirectEdit() {
+  if (!isAdmin()) return;
+  const code = document.getElementById('ieCode').value;
+  const dept = document.getElementById('ieDept').value;
+  const newReq = Math.max(0, Number(document.getElementById('ieReq').value) || 0);
+  const newRcvd = Math.max(0, Number(document.getElementById('ieRcvd').value) || 0);
+  const newIssued = Math.max(0, Number(document.getElementById('ieIssued').value) || 0);
+  const newPrice = Math.max(0, Number(document.getElementById('iePrice').value) || 0);
+  const today = getTodayISO();
+
+  closeModal('itemEditModal');
+
+  const it = erpState.items.find(x => x.code === code);
+  if (it) {
+    const rcvDiff = newRcvd - (Number(it.rcvd) || 0);
+    const issDiff = newIssued - (Number(it.issued) || 0);
+    it.req = newReq;
+    it.rcvd = newRcvd;
+    it.issued = newIssued;
+    it.stock = Math.max(0, newRcvd - newIssued);
+    it.pending = Math.max(0, newReq - newRcvd);
+    it.price = newPrice;
+
+    if (newRcvd === 0) {
+      it.lastDate = '';
+      erpState.logs = erpState.logs.filter(l => l.code !== code);
+    } else {
+      if (!it.lastDate) it.lastDate = today;
+      if (rcvDiff !== 0) {
+        erpState.logs.unshift({
+          logId: 'ADJ-R-' + Date.now(),
+          grnNo: 'ADJ-STOCK',
+          prNo: '',
+          supplier: '',
+          challan: 'Manual Adjustment',
+          date: today,
+          dept: dept,
+          code: code,
+          name: it.name,
+          spec: it.spec,
+          unit: it.unit,
+          qty: rcvDiff,
+          price: newPrice,
+          total: rcvDiff * newPrice,
+          cycle: erpState.activeCycle,
+          postedBy: currentUser.username
+        });
+      }
+    }
+
+    if (newIssued === 0) {
+      erpState.issueLogs = erpState.issueLogs.filter(l => l.code !== code);
+    } else if (issDiff !== 0) {
+      erpState.issueLogs.unshift({
+        logId: 'ADJ-I-' + Date.now(),
+        date: today,
+        dept: dept,
+        code: code,
+        name: it.name,
+        spec: it.spec,
+        unit: it.unit,
+        qty: issDiff,
+        price: newPrice,
+        total: issDiff * newPrice,
+        issuedTo: 'Stock Adjustment',
+        cycle: erpState.activeCycle,
+        postedBy: currentUser.username
+      });
+    }
+
+    renderLeftPanel();
+    showToast('✓ স্টক ও পরিমাণ আপডেট হয়েছে!');
+    queueOneDriveSave();
+  }
+}
+
+function openEditLogModal(logId, logType) {
+  if (!isAdmin()) { alert('অনুমতি নেই! শুধুমাত্র Admin কারেকশন করতে পারবেন।'); return; }
+  const isIss = logType === 'ISSUE';
+  const list = isIss ? erpState.issueLogs : erpState.logs;
+  const log = list.find(x => x.logId === logId);
+  if (!log) return;
+
+  document.getElementById('editLogModalHeading').textContent = isIss ? '✏️ ইস্যু লগ কারেকশন (Edit Issue Log)' : '✏️ GRN লগ কারেকশন (Edit GRN Log)';
+  document.getElementById('editLogId').value = log.logId;
+  document.getElementById('editLogType').value = logType;
+  document.getElementById('editLogItemTitle').textContent = `${log.name} (${log.dept})`;
+  document.getElementById('editLogDate').value = log.date;
+  document.getElementById('editLogQty').value = log.qty;
+  document.getElementById('editLogPrice').value = log.price;
+
+  const issWrap = document.getElementById('editLogIssuedToWrap');
+  if (isIss) {
+    issWrap.style.display = 'block';
+    document.getElementById('editLogIssuedTo').value = log.issuedTo || '';
+  } else {
+    issWrap.style.display = 'none';
+  }
+
+  document.getElementById('editLogModal').style.display = 'flex';
+}
+
+function saveEditedLog() {
+  if (!isAdmin()) return;
+  const logId = document.getElementById('editLogId').value;
+  const logType = document.getElementById('editLogType').value;
+  const newDate = document.getElementById('editLogDate').value;
+  const newQty = Number(document.getElementById('editLogQty').value) || 0;
+  const newPrice = Number(document.getElementById('editLogPrice').value) || 0;
+
+  if (newQty <= 0) { alert('সঠিক পরিমাণ বসান'); return; }
+  closeModal('editLogModal');
+
+  if (logType === 'ISSUE') {
+    const targetLog = erpState.issueLogs.find(x => x.logId === logId);
+    if (targetLog) {
+      const qtyDiff = newQty - (Number(targetLog.qty) || 0);
+      targetLog.date = newDate;
+      targetLog.qty = newQty;
+      targetLog.price = newPrice;
+      targetLog.total = newQty * newPrice;
+      targetLog.issuedTo = document.getElementById('editLogIssuedTo').value.trim() || targetLog.issuedTo;
+
+      const it = erpState.items.find(x => x.code === targetLog.code);
+      if (it) {
+        it.issued = Math.max(0, (Number(it.issued) || 0) + qtyDiff);
+        it.stock = Math.max(0, (Number(it.rcvd) || 0) - it.issued);
+      }
+      renderLeftPanel();
+      showToast('✓ ইস্যু লগ আপডেট হয়েছে!');
+      queueOneDriveSave();
+    }
+  } else {
+    const targetLog = erpState.logs.find(x => x.logId === logId);
+    if (targetLog) {
+      const qtyDiff = newQty - (Number(targetLog.qty) || 0);
+      targetLog.date = newDate;
+      targetLog.qty = newQty;
+      targetLog.price = newPrice;
+      targetLog.total = newQty * newPrice;
+
+      const it = erpState.items.find(x => x.code === targetLog.code);
+      if (it) {
+        it.rcvd = Math.max(0, (Number(it.rcvd) || 0) + qtyDiff);
+        it.stock = Math.max(0, it.rcvd - (Number(it.issued) || 0));
+        it.pending = Math.max(0, (Number(it.req) || 0) - it.rcvd);
+        if (newPrice > 0) it.price = newPrice;
+        const itemLogs = erpState.logs.filter(l => l.code === targetLog.code);
+        it.lastDate = itemLogs.length ? itemLogs.map(l => l.date).sort().pop() : '';
+      }
+      renderLeftPanel();
+      showToast('✓ GRN লগ ও ডাটাবেস আপডেট হয়েছে!');
+      queueOneDriveSave();
+    }
+  }
+}
+
+function openNewMonthModal() { if (isAdmin()) document.getElementById('newMonthModal').style.display = 'flex'; }
+
+function openNewDeptModal() {
+  if (!isAdmin()) return;
+  document.getElementById('newDeptNameInput').value = '';
+  document.getElementById('newDeptModal').style.display = 'flex';
+}
+
+function confirmNewDept() {
+  if (!isAdmin()) return;
+  const dName = document.getElementById('newDeptNameInput').value.trim();
+  if (!dName) { alert('ডিপার্টমেন্টের নাম লিখুন'); return; }
+  if (erpState.departments.some(d => d.toLowerCase() === dName.toLowerCase())) {
+    alert('এই নামে ডিপার্টমেন্ট ইতিমধ্যেই আছে!');
+    return;
+  }
+  closeModal('newDeptModal');
+  erpState.departments.push(dName);
+  activeTab = dName;
+  renderLeftPanel();
+  showToast(`✓ নতুন ডিপার্টমেন্ট "${dName}" তৈরি হয়েছে!`);
+  queueOneDriveSave();
+}
+
+function openAddModal() {
+  if (!isAdmin()) return;
+  document.getElementById('newDept').innerHTML = erpState.departments.map(d => `<option value="${d}" ${d===activeTab?'selected':''}>${d}</option>`).join('');
+  document.getElementById('newName').value = '';
+  document.getElementById('newSpec').value = '';
+  document.getElementById('newOpenStock').value = '0';
+  document.getElementById('newReq').value = '0';
+  document.getElementById('newPrice').value = '0';
+  document.getElementById('addModal').style.display = 'flex';
+}
+
+function saveNewItem() {
+  if (!isAdmin()) return;
+  const dept = document.getElementById('newDept').value;
+  const name = document.getElementById('newName').value.trim();
+  const spec = document.getElementById('newSpec').value.trim();
+  const unit = document.getElementById('newUnit').value.trim().toUpperCase() || 'PCS';
+  const openStock = Math.max(0, Number(document.getElementById('newOpenStock').value) || 0);
+  const req = Math.max(0, Number(document.getElementById('newReq').value) || 0);
+  const price = Math.max(0, Number(document.getElementById('newPrice').value) || 0);
+  const today = getTodayISO();
+
+  if (!name) { alert('মালের নাম লিখুন'); return; }
+  closeModal('addModal');
+
+  const deptItems = erpState.items.filter(x => x.dept === dept);
+  const prefix = dept.replace(/[^A-Za-z]/g, '').substring(0, 3).toUpperCase() || 'ITM';
+  const code = `IFL-${prefix}-${String(deptItems.length + 1).padStart(4, '0')}`;
+
+  erpState.items.push({
+    rowIdx: deptItems.length + 2,
+    dept, code, name, spec, unit, price,
+    req, rcvd: openStock, issued: 0, stock: openStock,
+    pending: Math.max(0, req - openStock),
+    lastDate: openStock > 0 ? today : '',
+    status: req === 0 ? 'No Req' : (openStock >= req ? 'Done' : (openStock > 0 ? 'Partial' : 'Pending'))
+  });
+
+  if (openStock > 0) {
+    erpState.logs.unshift({
+      logId: 'OPEN-' + Date.now(),
+      grnNo: 'OPENING-STOCK',
+      prNo: '',
+      supplier: '',
+      challan: 'Opening Stock',
+      date: today,
+      dept: dept,
+      code: code,
+      name: name,
+      spec: spec,
+      unit: unit,
+      qty: openStock,
+      price: price,
+      total: openStock * price,
+      cycle: erpState.activeCycle,
+      postedBy: currentUser.username
+    });
+  }
+
+  activeTab = dept;
+  renderLeftPanel();
+  showToast('✓ নতুন আইটেম ও ওপেনিং স্টক যোগ হয়েছে!');
+  queueOneDriveSave();
+}
+
+function confirmNewMonth() {
+  if (!isAdmin()) return;
+  const newCycle = document.getElementById('newCycleInput').value.trim();
+  if (!newCycle) { alert('নতুন মাসের নাম লিখুন (যেমন: Dec-2026)'); return; }
+  closeModal('newMonthModal');
+
+  const archName = 'Archive_' + erpState.activeCycle.replace(/[^A-Za-z0-9_-]/g, '_');
+  const archRows = erpState.items.map(it => ({
+    'Department': it.dept, 'Item_Code': it.code, 'Item_Name': it.name, 'Spec_Model': it.spec,
+    'Unit': it.unit, 'Unit_Price': it.price, 'Req_Qty': it.req, 'Total_Rcvd': it.rcvd,
+    'Total_Issued': it.issued, 'Stock_Balance': it.stock,
+    'Pending_Qty': it.pending, 'Last_Rcvd_Date': it.lastDate, 'Status': it.status
+  }));
+  erpState.archives[archName] = archRows;
+
+  erpState.activeCycle = newCycle;
+  for (const it of erpState.items) {
+    it.req = 0;
+    it.pending = 0;
+    it.status = 'No Req';
+  }
+
+  document.getElementById('cycleBadge').textContent = erpState.activeCycle;
+  renderLeftPanel();
+  showToast(`✓ ${newCycle} মাস চালু হয়েছে (বর্তমান Stock ব্যালেন্স অপরিবর্তিত আছে)`);
+  queueOneDriveSave();
+}
+
+function processDeptExcel() {
+  if (!isAdmin()) return;
+  const dept = document.getElementById('impDept').value;
+  const impMode = document.querySelector('input[name="impMode"]:checked').value;
+  const fileInput = document.getElementById('impFile');
+  const carryForward = document.getElementById('impCarry').checked;
+  if (!fileInput.files || !fileInput.files[0]) { alert('দয়া করে একটি এক্সেল ফাইল সিলেক্ট করুন'); return; }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      const grid = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+
+      let hIdx = -1, colItem = -1, colUnit = -1, colQty = -1, colPrice = -1, colSpec = -1;
+      for (let r = 0; r < Math.min(25, grid.length); r++) {
+        const rowStr = grid[r].map(c => String(c).trim().toUpperCase());
+        const iCol = rowStr.findIndex(h =>
+          h === 'ITEM' || h === 'PARTICULARS' || h === 'ITEM NAME' || h === 'ITEM_NAME' ||
+          h === 'DESCRIPTION' || h === 'PRODUCT' || h === 'MATERIAL' || h.includes('ITEM')
+        );
+        const qCol = rowStr.findIndex(h =>
+          h.includes('STOCK') || h.includes('AVAILABLE') || h.includes('BALANCE') || h.includes('CLOSING') ||
+          h.includes('REQ') || h === 'QTY' || h === 'QUANTITY' || h.includes('QTY')
+        );
+        if (iCol !== -1 && qCol !== -1) {
+          hIdx = r; colItem = iCol; colQty = qCol;
+          colUnit = rowStr.findIndex(h => h === 'UNIT' || h === 'UOM');
+          colPrice = rowStr.findIndex(h => h.includes('PRICE') || h.includes('RATE'));
+          colSpec = rowStr.findIndex(h => h.includes('PART') || h.includes('MODEL') || h.includes('SPEC') || h.includes('SIZE'));
+          break;
+        }
+      }
+
+      if (hIdx === -1) {
+        alert('এক্সেল শিটে Item (মালের নাম) এবং Stock/Qty/Req কলাম খুঁজে পাওয়া যায়নি।');
+        return;
+      }
+
+      const deptItems = erpState.items.filter(x => x.dept === dept);
+      const existingMap = {};
+      for (const it of deptItems) {
+        const key = it.name.trim().toLowerCase();
+        existingMap[key] = it;
+        if (impMode === 'REQ') {
+          it.req = carryForward ? it.pending : 0;
+          it.pending = it.req;
+        }
+      }
+
+      let updatedCount = 0, addedCount = 0;
+      const prefix = dept.replace(/[^A-Za-z]/g, '').substring(0, 3).toUpperCase() || 'ITM';
+      let nextSeq = deptItems.length + 1;
+      const today = getTodayISO();
+      const batchTs = Date.now();
+      const bulkOpenLogs = [];
+
+      for (let r = hIdx + 1; r < grid.length; r++) {
+        const nm = String(grid[r][colItem] || '').trim();
+        if (!nm || nm.toUpperCase().includes('TOTAL')) continue;
+        const key = nm.toLowerCase();
+        const fileQty = Math.max(0, Number(grid[r][colQty]) || 0);
+        const newPrice = colPrice !== -1 ? (Number(grid[r][colPrice]) || 0) : 0;
+        const spec = colSpec !== -1 ? String(grid[r][colSpec] || '').trim() : '';
+        const unit = colUnit !== -1 ? String(grid[r][colUnit] || 'PCS').trim().toUpperCase() : 'PCS';
+
+        if (impMode === 'STOCK') {
+          if (existingMap[key]) {
+            const it = existingMap[key];
+            if (fileQty > 0) {
+              it.rcvd = (Number(it.rcvd) || 0) + fileQty;
+              it.stock = Math.max(0, it.rcvd - (Number(it.issued) || 0));
+              it.pending = Math.max(0, (Number(it.req) || 0) - it.rcvd);
+              it.lastDate = today;
+              bulkOpenLogs.push({
+                logId: `OPEN-${batchTs}-${r}`,
+                grnNo: 'EXCEL-OPENING',
+                prNo: '',
+                supplier: '',
+                challan: 'Excel Opening Stock',
+                date: today, dept, code: it.code, name: it.name, spec: it.spec, unit: it.unit,
+                qty: fileQty, price: newPrice > 0 ? newPrice : it.price,
+                total: fileQty * (newPrice > 0 ? newPrice : it.price),
+                cycle: erpState.activeCycle, postedBy: currentUser.username
+              });
+            }
+            if (newPrice > 0) it.price = newPrice;
+            updatedCount++;
+          } else {
+            const code = `IFL-${prefix}-${String(nextSeq++).padStart(4, '0')}`;
+            erpState.items.push({
+              rowIdx: nextSeq, dept, code, name: nm, spec, unit, price: newPrice,
+              req: 0, rcvd: fileQty, issued: 0, stock: fileQty, pending: 0,
+              lastDate: fileQty > 0 ? today : '', status: 'No Req'
+            });
+            if (fileQty > 0) {
+              bulkOpenLogs.push({
+                logId: `OPEN-${batchTs}-${r}`,
+                grnNo: 'EXCEL-OPENING',
+                prNo: '',
+                supplier: '',
+                challan: 'Excel Opening Stock',
+                date: today, dept, code, name: nm, spec, unit,
+                qty: fileQty, price: newPrice, total: fileQty * newPrice,
+                cycle: erpState.activeCycle, postedBy: currentUser.username
+              });
+            }
+            addedCount++;
+          }
+        } else {
+          if (existingMap[key]) {
+            const it = existingMap[key];
+            it.req = (Number(it.req) || 0) + fileQty;
+            it.pending = Math.max(0, it.req - it.rcvd);
+            if (newPrice > 0) it.price = newPrice;
+            updatedCount++;
+          } else {
+            const code = `IFL-${prefix}-${String(nextSeq++).padStart(4, '0')}`;
+            erpState.items.push({
+              rowIdx: nextSeq, dept, code, name: nm, spec, unit, price: newPrice,
+              req: fileQty, rcvd: 0, issued: 0, stock: 0, pending: fileQty, lastDate: '',
+              status: fileQty > 0 ? 'Pending' : 'No Req'
+            });
+            addedCount++;
+          }
+        }
+      }
+
+      if (bulkOpenLogs.length > 0) {
+        erpState.logs = [...bulkOpenLogs.reverse(), ...erpState.logs];
+      }
+
+      closeModal('importModal');
+      activeTab = dept;
+      renderLeftPanel();
+      showToast(`✓ ${dept}: ${addedCount}টি নতুন ও ${updatedCount}টি আপডেট আইটেম সেভ হয়েছে!`);
+      queueOneDriveSave();
+    } catch (err) {
+      alert('এক্সেল ফাইল পড়তে সমস্যা হয়েছে: ' + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(fileInput.files[0]);
+}
+
+function openUsersModal() {
+  if (!isAdmin()) return;
+  document.getElementById('usrName').value = '';
+  document.getElementById('usrPass').value = '';
+  document.getElementById('usrFull').value = '';
+  document.getElementById('usrRole').value = 'OPERATOR';
+  renderUsersTable();
+  document.getElementById('usersModal').style.display = 'flex';
+}
+
+function renderUsersTable() {
+  const box = document.getElementById('usersListContainer');
+  box.innerHTML = `<table>
+    <thead>
+      <tr><th>Username</th><th>Password</th><th>Role</th><th class="center">Action</th></tr>
+    </thead>
+    <tbody>
+      ${erpState.users.map(u => `<tr>
+        <td><b>${u.username}</b><br><small style="color:#64748b;">${u.fullName}</small></td>
+        <td><code>${u.password}</code></td>
+        <td><span class="status-pill ${u.role==='ADMIN'?'st-done':'st-partial'}">${u.role}</span></td>
+        <td class="center">
+          <button class="btn btn-danger" onclick="removeUserAccount('${u.username}')">Delete</button>
+        </td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+function saveNewOrUpdatedUser() {
+  if (!isAdmin()) return;
+  const username = document.getElementById('usrName').value.trim();
+  const password = document.getElementById('usrPass').value.trim();
+  const fullName = document.getElementById('usrFull').value.trim() || username;
+  const role = document.getElementById('usrRole').value;
+  if (!username || !password) { alert('Username এবং Password দিন'); return; }
+
+  const existing = erpState.users.find(u => u.username.toLowerCase() === username.toLowerCase());
+  if (existing) {
+    existing.password = password;
+    existing.fullName = fullName;
+    existing.role = role;
+  } else {
+    erpState.users.push({ username, password, fullName, role });
+  }
+
+  document.getElementById('usrName').value = '';
+  document.getElementById('usrPass').value = '';
+  document.getElementById('usrFull').value = '';
+  renderUsersTable();
+  showToast('✓ ইউজার সেভ হয়েছে!');
+  queueOneDriveSave();
+}
+
+function removeUserAccount(uname) {
+  if (!isAdmin()) return;
+  if (uname.toLowerCase() === currentUser.username.toLowerCase()) {
+    alert('নিজের চলমান Admin অ্যাকাউন্ট ডিলিট করা যাবে না!');
+    return;
+  }
+  if (!confirm(`"${uname}" ইউজারটি ডিলিট করতে চান?`)) return;
+  erpState.users = erpState.users.filter(u => u.username.toLowerCase() !== uname.toLowerCase());
+  renderUsersTable();
+  showToast('ইউজার ডিলিট করা হয়েছে');
+  queueOneDriveSave();
+}
+</script>
+</body>
+</html>
